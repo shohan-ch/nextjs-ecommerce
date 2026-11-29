@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import { Control } from "react-hook-form";
 import { ProductFormType } from "./ProductDetails";
 import {
@@ -19,6 +19,9 @@ type Props = {
 };
 
 const ProductUploadByVariation = ({ variationId, control }: Props) => {
+  const [selectedValue, setSelectedValue] = useState<number>();
+  const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
+  const [selectedColors, setSelectedColors] = useState<number[]>([]);
   const sizes = [
     {
       id: 1,
@@ -32,74 +35,84 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
 
   const colors = [
     {
-      id: 1,
+      id: 11,
       name: "Red",
     },
     {
-      id: 2,
+      id: 222,
       name: "Black",
     },
   ];
 
-  const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
-  const [selectedColors, setSelectedColors] = useState([]);
+  const getVariantOptions = ({
+    label,
+    setState,
+    state,
+    items,
+  }: {
+    label: string;
+    setState: Dispatch<SetStateAction<number[]>>;
+    state: number[];
+    items: any[];
+  }) => (
+    <Box className="flex-center gap-3">
+      <TextField
+        select
+        label={"Select " + label}
+        sx={{
+          minWidth: {
+            xs: "36vw",
+            sm: "150px",
+          },
+        }}
+        size="small"
+        onChange={(e) => setSelectedValue(Number(e.target.value))}
+      >
+        {items
+          // .filter((f: any) => !state.includes(f.id))
+          .map((item) => (
+            <MenuItem key={item.id} value={item.id}>
+              {item.name}
+            </MenuItem>
+          ))}
+      </TextField>
+
+      <Button
+        variant="contained"
+        size="small"
+        color="success"
+        type="button"
+        value={selectedValue}
+        onClick={(e) => setState([...state, Number(e.currentTarget.value)])}
+      >
+        Add {label}
+      </Button>
+    </Box>
+  );
 
   console.log(selectedSizes, "sz");
+  console.log(selectedColors, "Color sz");
 
   return (
     <>
-      <Stack direction="row" spacing={4} className="mt-5">
-        <Box
-          sx={{
-            display: "flex",
-            gap: 2,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <TextField
-            select
-            label="Select Size"
-            fullWidth
-            size="small"
-            // value={variaytionId ?? ""}
-            onChange={(e) =>
-              setSelectedSizes([...selectedSizes, Number(e.target.value)])
-            }
-          >
-            {sizes.map((item) => (
-              <MenuItem key={item.id} value={item.id}>
-                {item.name}
-              </MenuItem>
-            ))}
-          </TextField>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={4}
+        className="mt-5"
+      >
+        {getVariantOptions({
+          label: "size",
+          setState: setSelectedSizes,
+          state: selectedSizes,
+          items: sizes,
+        })}
 
-          <Button variant="contained" size="small">
-            {" "}
-            Add Size{" "}
-          </Button>
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            gap: 2,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <TextField select label="Select Color" fullWidth size="small">
-            {colors.map((item) => (
-              <MenuItem key={item.id} value={item.id}>
-                {item.name}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <Button variant="contained" size="small">
-            {" "}
-            Add Color{" "}
-          </Button>
-        </Box>
+        {getVariantOptions({
+          label: "color",
+          setState: setSelectedColors,
+          state: selectedColors,
+          items: colors,
+        })}
       </Stack>
     </>
   );
