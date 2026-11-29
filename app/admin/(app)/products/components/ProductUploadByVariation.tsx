@@ -100,19 +100,21 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
         spacing={4}
         className="mt-5"
       >
-        {getVariantOptions({
-          label: "size",
-          setState: setSelectedSizes,
-          state: selectedSizes,
-          items: sizes,
-        })}
+        {(variationId == 1 || variationId == 3) &&
+          getVariantOptions({
+            label: "size",
+            setState: setSelectedSizes,
+            state: selectedSizes,
+            items: sizes,
+          })}
 
-        {getVariantOptions({
-          label: "color",
-          setState: setSelectedColors,
-          state: selectedColors,
-          items: colors,
-        })}
+        {(variationId == 2 || variationId == 3) &&
+          getVariantOptions({
+            label: "color",
+            setState: setSelectedColors,
+            state: selectedColors,
+            items: colors,
+          })}
       </Stack>
     </>
   );
