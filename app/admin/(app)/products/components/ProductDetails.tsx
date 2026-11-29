@@ -16,6 +16,8 @@ import {
   Button,
   FormLabel,
   Grid,
+  IconButton,
+  InputAdornment,
   MenuItem,
   Stack,
   TextField,
@@ -24,6 +26,9 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import ProductImagePreview from "./ProductImagePreview";
+import ProductUploadSingle from "./ProductUploadSingle";
+import ProductUploadByVariation from "./ProductUploadByVariation";
+import { CloseOutlined } from "@mui/icons-material";
 
 type Props = {
   data?: IProduct;
@@ -36,7 +41,7 @@ const ProductFormSchema = (image?: string) =>
     // image: image ? z.file().optional() : z.file("Image is required").min(1),
   });
 
-type ProductFormType = z.infer<ReturnType<typeof ProductFormSchema>>;
+export type ProductFormType = z.infer<ReturnType<typeof ProductFormSchema>>;
 type ValidationError = {
   property: keyof ProductFormType;
   constraints?: Record<string, string>;
@@ -135,7 +140,7 @@ const ProductDetails = ({ data }: Props) => {
             <Grid size={9}>
               <BaseInputController
                 placeHolder="Name"
-                label="Name"
+                label="Name *"
                 control={control}
                 name="name"
               />
@@ -154,6 +159,26 @@ const ProductDetails = ({ data }: Props) => {
                 size="small"
                 value={variaytionId ?? ""}
                 onChange={(e) => setVariationId(Number(e.target.value))}
+                slotProps={{
+                  select: {
+                    IconComponent: variaytionId ? () => null : undefined,
+                    endAdornment: variaytionId && (
+                      <InputAdornment position="end" sx={{ mr: "-8px" }}>
+                        <IconButton
+                          size="small"
+                          edge="end"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setVariationId(null);
+                          }}
+                          sx={{ mr: "-20px !important" }}
+                        >
+                          <CloseOutlined fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
               >
                 {variations.map((item) => (
                   <MenuItem key={item.id} value={item.id}>
@@ -166,72 +191,25 @@ const ProductDetails = ({ data }: Props) => {
             <Grid size={12}>
               <BaseInputController
                 placeHolder="Product Description..."
-                label="Description"
+                label="Description *"
                 control={control}
                 name="description"
                 type="textArea"
                 textAreaRows={6}
               />
             </Grid>
-
-            <Grid size={6}>
-              <BaseUpload
-                control={control}
-                name="image"
-                label="Images"
-                isMultiple
-                type="drop"
-              />
-            </Grid>
-            <Grid size={6}>
-              <BaseUpload
-                control={control}
-                name="image"
-                type="drop"
-                label="Videos"
-                isMultiple
-              />
-            </Grid>
-
-            <Grid size={2}>
-              <BaseInputController
-                placeHolder="Price"
-                label="Price"
-                control={control}
-                name="name"
-                inputType="text"
-              />
-            </Grid>
-            <Grid size={2}>
-              <BaseInputController
-                placeHolder="Quantity"
-                label="Quantity"
-                control={control}
-                name="name"
-                inputType="text"
-              />
-            </Grid>
           </Grid>
 
-          {/* <Stack direction="column" spacing={3} className="mt-3">
-            <BaseInputController
-              placeHolder="Name"
-              label="Name"
+          {variaytionId ? (
+            <ProductUploadByVariation
+              variationId={variaytionId}
               control={control}
-              name="name"
             />
+          ) : (
+            <ProductUploadSingle control={control} />
+          )}
 
-            <BaseInputController
-              placeHolder="Description"
-              label="Description"
-              control={control}
-              name="description"
-            />
-
-            <BaseUpload control={control} name="image" label="Image" />
-
-            {data?.image && <ProductImagePreview image={data.image} />}
-          </Stack> */}
+          {/* {data?.image && <ProductImagePreview image={data.image} />} */}
         </Box>
 
         {/* Fixed footer */}
