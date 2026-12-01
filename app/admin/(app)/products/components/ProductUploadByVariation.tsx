@@ -1,12 +1,8 @@
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { Control } from "react-hook-form";
-import { ProductFormType } from "./ProductDetails";
+import { DeleteOutlineOutlined } from "@mui/icons-material";
 import {
   Box,
   Button,
-  Grid,
   IconButton,
-  InputAdornment,
   MenuItem,
   Paper,
   Stack,
@@ -18,17 +14,19 @@ import {
   TableRow,
   TextField,
 } from "@mui/material";
-import { CloseOutlined, DeleteOutlineOutlined } from "@mui/icons-material";
-import { se } from "date-fns/locale";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Control } from "react-hook-form";
+import { ProductFormType } from "./ProductDetails";
 import BaseUpload from "@/componentsBase/Upload/BaseUpload";
+import FileUploadVariant from "./FileUploadVariant";
 
 type Props = {
   variationId: number;
   control: Control<ProductFormType>;
 };
 
-type Variation = {
-  sizeId: number;
+export type Variation = {
+  sizeId?: number;
   quantity: number;
   price: number;
   colorId?: number;
@@ -118,11 +116,9 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
     </Box>
   );
 
-  console.log(selectedSizes, "sz");
-  console.log(selectedColors, "Color sz");
-
   useEffect(() => {
     let variationResult: Variation[] = [];
+
     if (selectedSizes.length) {
       variationResult = selectedSizes.map((s) => ({
         sizeId: s,
@@ -131,35 +127,56 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
         images: [],
         videos: [],
       }));
+    }
 
-      if (selectedColors.length) {
-        let result: Variation[] = [];
-        if (selectedSizes.length) {
-          selectedColors.forEach((c) => {
-            variationResult.forEach((size) => {
-              // return {
-              //   ...size,
-              //   colorId: c,
-              // };
-              result.push({
-                ...size,
-                colorId: c,
-              });
+    if (selectedColors.length) {
+      let result: Variation[] = [];
+      if (selectedSizes.length) {
+        selectedColors.forEach((c) => {
+          variationResult.forEach((size) => {
+            result.push({
+              ...size,
+              colorId: c,
             });
           });
-        }
+        });
         variationResult = result;
+      } else {
+        variationResult = selectedColors.map((c) => ({
+          colorId: c,
+          quantity: 0,
+          price: 0,
+          images: [],
+          videos: [],
+        }));
       }
-
-      setVariations(variationResult);
     }
-  }, [selectedValue, selectedSizes, selectedColors]);
+
+    setVariations(variationResult);
+  }, [selectedSizes, selectedColors]);
 
   useEffect(() => {
     setSelectedColors([]);
     setSelectedSizes([]);
     setVariations([]);
   }, [variationId]);
+
+  const handleDeleteVariation = (index: number) => {
+    const updatedVariations = variations.filter((_, i) => i !== index);
+
+    setVariations(updatedVariations);
+
+    if (updatedVariations.length === 0) {
+      setSelectedSizes([]);
+      setSelectedColors([]);
+      setSelectedValue(undefined);
+    }
+  };
+
+  console.log(selectedSizes, "sz");
+  console.log(selectedColors, "Color sz");
+
+  console.log(variations, "variation");
 
   return (
     <>
@@ -197,13 +214,16 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                   },
                 }}
               >
-                <TableCell width={"80px"}>Size</TableCell>
-                <TableCell width={"80px"}>Quantity</TableCell>
-                <TableCell width={"80px"}>Price (BDT)</TableCell>
+                {selectedSizes.length > 0 && (
+                  <TableCell width={"80px"}>Sizes</TableCell>
+                )}
 
                 {selectedColors.length > 0 && (
                   <TableCell width={"80px"}>Color</TableCell>
                 )}
+
+                <TableCell width={"80px"}>Quantity</TableCell>
+                <TableCell width={"80px"}>Price (BDT)</TableCell>
 
                 <TableCell sx={{ minWidth: "80px" }}>Images</TableCell>
                 <TableCell sx={{ minWidth: "80px" }}>Videos</TableCell>
@@ -221,9 +241,18 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                     },
                   }}
                 >
-                  <TableCell component="th" scope="row">
-                    {sizes.find((s) => s.id === row.sizeId)?.name}
-                  </TableCell>
+                  {selectedSizes.length > 0 && (
+                    <TableCell component="th" scope="row">
+                      {sizes.find((s) => s.id === row.sizeId)?.name}
+                    </TableCell>
+                  )}
+
+                  {selectedColors.length > 0 && (
+                    <TableCell component="th" scope="row">
+                      {colors.find((s) => s.id === row.colorId)?.name}
+                    </TableCell>
+                  )}
+
                   <TableCell>
                     <TextField variant="outlined" size="small" />
                   </TableCell>
@@ -232,25 +261,23 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                     <TextField variant="outlined" size="small" />
                   </TableCell>
 
-                  {selectedColors.length > 0 && (
-                    <TableCell width={"80px"}>
-                      {colors.find((s) => s.id === row.colorId)?.name}
-                    </TableCell>
-                  )}
-
                   <TableCell>
-                    Upload
-                    {/* <BaseUpload
-                    control={control}
-                    name="image"
-                    type="button"
-                    isMultiple
-                  /> */}
+                    <FileUploadVariant
+                      setState={setVariations}
+                      index={index}
+                      field="images"
+                    />
                   </TableCell>
-                  <TableCell>{row.videos}</TableCell>
+                  <TableCell>
+                    <FileUploadVariant
+                      setState={setVariations}
+                      index={index}
+                      field="videos"
+                    />
+                  </TableCell>
                   <TableCell>
                     <IconButton
-                      // onClick={(event) => handleDelete(row.id, event.currentTarget)}
+                      onClick={() => handleDeleteVariation(index)}
                       size="small"
                     >
                       <DeleteOutlineOutlined color="primary" />
