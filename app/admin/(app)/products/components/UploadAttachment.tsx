@@ -5,15 +5,15 @@ import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
 import { Box, Button, IconButton, Typography } from "@mui/material";
 import type { SxProps } from "@mui/material/styles";
 import React, { useEffect, useState } from "react";
-import { Variation } from "./ProductUploadByVariation";
+import type { Variation } from "./ProductUploadByVariation";
 import { useModalService } from "@/providers/ModalProvider";
 import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
-import UploadAttachmentEdit from "./UploadAttachmentEdit";
+import UploadAttachmentEdit, { type Attachment } from "./UploadAttachmentEdit";
 type Props = {
   setState: React.Dispatch<React.SetStateAction<Variation[]>>;
   field: string;
   index: number;
-  data?: string[];
+  data?: Attachment[];
 };
 
 type Preview = {
@@ -23,6 +23,7 @@ type Preview = {
 
 const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
   const [previews, setPreviews] = useState<Preview[]>([]);
+  const [attachments, setAttachments] = useState<Attachment[]>(data);
   const modalService = useModalService();
 
   useEffect(
@@ -30,7 +31,7 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
     [previews],
   );
 
-  const updateVariation = (files: FileList) => {
+  const updateVariation = (files: Attachment[]) => {
     setState((prev) =>
       prev.map((item, i) => (i === index ? { ...item, [field]: files } : item)),
     );
@@ -47,15 +48,11 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
       })),
     );
 
-    updateVariation(files);
+    updateVariation(Array.from(files));
   };
 
   const handleRemove = (removeIndex: number) => {
     const remaining = previews.filter((_, i) => i !== removeIndex);
-    const transfer = new DataTransfer();
-
-    remaining.forEach(({ file }) => transfer.items.add(file));
-
     setPreviews(
       remaining.map(({ file }) => ({
         file,
@@ -63,10 +60,10 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
       })),
     );
 
-    updateVariation(transfer.files);
+    updateVariation(remaining.map(({ file }) => file));
   };
 
-  const handleEditModal = (files: any[]) => {
+  const handleEditModal = (files: Attachment[]) => {
     modalService.open({
       title: "Edit Documents",
       component: (
@@ -75,6 +72,7 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
           data={files}
           setState={setState}
           field={field}
+          onDataChange={setAttachments}
         />
       ),
       width: "md",
@@ -83,18 +81,20 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
 
   return (
     <Box sx={styles.root}>
-      {data?.length > 0 && (
-        <>
-          <IconButton onClick={() => handleEditModal(data)} sx={{ px: 0 }}>
-            <CameraAltOutlinedIcon />
-            <Typography variant="body2" color="success" sx={{ ml: 0.5 }}>
-              {data.length} {field}
-            </Typography>
-          </IconButton>
-        </>
+      {/* Edit modal */}
+      {attachments.length > 0 && (
+        <IconButton
+          onClick={() => handleEditModal(attachments)}
+          sx={styles.editButton}
+        >
+          <CameraAltOutlinedIcon />
+          <Typography variant="body2" color="success" sx={styles.editLabel}>
+            {attachments.length} {field}
+          </Typography>
+        </IconButton>
       )}
 
-      {data.length == 0 && (
+      {attachments.length === 0 && (
         <>
           {/* Upload button */}
           <Button component="label" variant="outlined" sx={styles.uploadButton}>
@@ -171,6 +171,12 @@ const styles: Record<string, SxProps> = {
     gap: 1,
     width: "100%",
     minWidth: 0,
+  },
+  editButton: {
+    px: 0,
+  },
+  editLabel: {
+    ml: 0.5,
   },
   uploadButton: {
     width: 112,
