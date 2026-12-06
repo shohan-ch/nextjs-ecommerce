@@ -2,15 +2,18 @@
 
 import Close from "@mui/icons-material/Close";
 import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
-import { Box, Button, IconButton } from "@mui/material";
+import { Box, Button, IconButton, Typography } from "@mui/material";
 import type { SxProps } from "@mui/material/styles";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Variation } from "./ProductUploadByVariation";
-
+import { useModalService } from "@/providers/ModalProvider";
+import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
+import UploadAttachmentEdit from "./UploadAttachmentEdit";
 type Props = {
   setState: React.Dispatch<React.SetStateAction<Variation[]>>;
   field: string;
   index: number;
+  data?: string[];
 };
 
 type Preview = {
@@ -18,9 +21,9 @@ type Preview = {
   src: string;
 };
 
-const UploadAttachment = ({ setState, field, index }: Props) => {
+const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
   const [previews, setPreviews] = useState<Preview[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const modalService = useModalService();
 
   useEffect(
     () => () => previews.forEach(({ src }) => URL.revokeObjectURL(src)),
@@ -60,73 +63,100 @@ const UploadAttachment = ({ setState, field, index }: Props) => {
       })),
     );
 
-    if (inputRef.current) inputRef.current.value = "";
-
     updateVariation(transfer.files);
+  };
+
+  const handleEditModal = (files: any[]) => {
+    modalService.open({
+      title: "Edit Documents",
+      component: (
+        <UploadAttachmentEdit
+          index={index}
+          data={files}
+          setState={setState}
+          field={field}
+        />
+      ),
+      width: "md",
+    });
   };
 
   return (
     <Box sx={styles.root}>
-      {/* Upload button */}
-      <Button component="label" variant="outlined" sx={styles.uploadButton}>
-        + Upload
-        <Box
-          component="input"
-          ref={inputRef}
-          type="file"
-          multiple
-          onChange={handleFileChange}
-          aria-label={`Upload ${field}`}
-          sx={styles.hiddenInput}
-        />
-      </Button>
+      {data?.length > 0 && (
+        <>
+          <IconButton onClick={() => handleEditModal(data)} sx={{ px: 0 }}>
+            <CameraAltOutlinedIcon />
+            <Typography variant="body2" color="success" sx={{ ml: 0.5 }}>
+              {data.length} {field}
+            </Typography>
+          </IconButton>
+        </>
+      )}
 
-      {/* Horizontal previews */}
-      {previews.length > 0 && (
-        <Box sx={styles.previewsContainer}>
-          {previews.map(({ file, src }, i) => (
+      {data.length == 0 && (
+        <>
+          {/* Upload button */}
+          <Button component="label" variant="outlined" sx={styles.uploadButton}>
+            + Upload
             <Box
-              key={`${file.name}-${file.lastModified}-${i}`}
-              sx={styles.previewItem}
-            >
-              {file.type.startsWith("video/") ? (
-                <>
-                  <Box
-                    component="video"
-                    src={src}
-                    muted
-                    playsInline
-                    preload="metadata"
-                    sx={styles.mediaPreview}
-                  />
+              component="input"
+              type="file"
+              multiple
+              onChange={handleFileChange}
+              aria-label={`Upload ${field}`}
+              sx={styles.hiddenInput}
+            />
+          </Button>
 
-                  <PlayArrowRounded sx={styles.playIcon} />
-                </>
-              ) : file.type.startsWith("image/") ? (
+          {/* Horizontal previews */}
+          {previews.length > 0 && (
+            <Box sx={styles.previewsContainer}>
+              {previews.map(({ file, src }, i) => (
                 <Box
-                  component="img"
-                  src={src}
-                  alt={file.name}
-                  sx={styles.mediaPreview}
-                />
-              ) : (
-                <Box component="span" sx={styles.fallbackText}>
-                  File
-                </Box>
-              )}
+                  key={`${file.name}-${file.lastModified}-${i}`}
+                  sx={styles.previewItem}
+                >
+                  {file.type.startsWith("video/") ? (
+                    <>
+                      <Box
+                        component="video"
+                        src={src}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        sx={styles.mediaPreview}
+                      />
 
-              {/* Remove button */}
-              <IconButton
-                aria-label={`Remove ${file.name}`}
-                size="small"
-                onClick={() => handleRemove(i)}
-                sx={styles.removeButton}
-              >
-                <Close sx={styles.closeIcon} />
-              </IconButton>
+                      <PlayArrowRounded sx={styles.playIcon} />
+                    </>
+                  ) : file.type.startsWith("image/") ? (
+                    <Box
+                      component="img"
+                      src={src}
+                      alt={file.name}
+                      sx={styles.mediaPreview}
+                    />
+                  ) : (
+                    <Box component="span" sx={styles.fallbackText}>
+                      File
+                    </Box>
+                  )}
+
+                  {/* Remove button */}
+                  <IconButton
+                    aria-label={`Remove ${file.name}`}
+                    size="small"
+                    onClick={() => handleRemove(i)}
+                    sx={styles.removeButton}
+                  >
+                    <Close sx={styles.closeIcon} />
+                  </IconButton>
+                </Box>
+              ))}
             </Box>
-          ))}
-        </Box>
+          )}
+        </>
       )}
     </Box>
   );

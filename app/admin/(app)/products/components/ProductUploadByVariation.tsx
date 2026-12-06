@@ -284,6 +284,15 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                           setState={setVariations}
                           index={index}
                           field="images"
+                          data={[
+                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                          ]}
                         />
                       </TableCell>
                     )}
