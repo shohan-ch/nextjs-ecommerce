@@ -13,12 +13,13 @@ import {
   TableHead,
   TableRow,
   TextField,
+  Typography,
 } from "@mui/material";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { Control } from "react-hook-form";
 import { ProductFormType } from "./ProductDetails";
 import BaseUpload from "@/componentsBase/Upload/BaseUpload";
-import FileUploadVariant from "./FileUploadVariant";
+import UploadAttachment from "./UploadAttachment";
 
 type Props = {
   variationId: number;
@@ -58,6 +59,10 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
     {
       id: 222,
       name: "Black",
+    },
+    {
+      id: 40,
+      name: "Green",
     },
   ];
 
@@ -163,9 +168,7 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
 
   const handleDeleteVariation = (index: number) => {
     const updatedVariations = variations.filter((_, i) => i !== index);
-
     setVariations(updatedVariations);
-
     if (updatedVariations.length === 0) {
       setSelectedSizes([]);
       setSelectedColors([]);
@@ -202,93 +205,193 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
           })}
       </Stack>
 
-      {variations.length > 0 && (
-        <TableContainer component={Paper} className="mt-5">
-          <Table>
-            <TableHead>
-              <TableRow
-                sx={{
-                  "& .MuiTableCell-root": {
-                    padding: "10px",
-                    fontWeight: 600,
-                  },
-                }}
-              >
-                {selectedSizes.length > 0 && (
-                  <TableCell width={"80px"}>Sizes</TableCell>
-                )}
-
-                {selectedColors.length > 0 && (
-                  <TableCell width={"80px"}>Color</TableCell>
-                )}
-
-                <TableCell width={"80px"}>Quantity</TableCell>
-                <TableCell width={"80px"}>Price (BDT)</TableCell>
-
-                <TableCell sx={{ minWidth: "80px" }}>Images</TableCell>
-                <TableCell sx={{ minWidth: "80px" }}>Videos</TableCell>
-                <TableCell width={"80px"}>Action</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {variations.map((row, index) => (
+      <Stack
+        direction={"row"}
+        spacing={4}
+        className="mt-7"
+        sx={{
+          alignItems: "flex-start",
+        }}
+      >
+        {variations.length > 0 && (
+          <TableContainer component={Paper} className="mt-5">
+            <Table>
+              <TableHead>
                 <TableRow
-                  key={index}
                   sx={{
-                    "&:last-child td, &:last-child th": { border: 0 },
                     "& .MuiTableCell-root": {
                       padding: "10px",
+                      fontWeight: 600,
                     },
                   }}
                 >
                   {selectedSizes.length > 0 && (
-                    <TableCell component="th" scope="row">
-                      {sizes.find((s) => s.id === row.sizeId)?.name}
-                    </TableCell>
+                    <TableCell width={"80px"}>Sizes</TableCell>
                   )}
 
                   {selectedColors.length > 0 && (
-                    <TableCell component="th" scope="row">
-                      {colors.find((s) => s.id === row.colorId)?.name}
-                    </TableCell>
+                    <TableCell width={"80px"}>Color</TableCell>
                   )}
 
-                  <TableCell>
-                    <TextField variant="outlined" size="small" />
-                  </TableCell>
-                  <TableCell>
-                    {/* {row.price} */}
-                    <TextField variant="outlined" size="small" />
-                  </TableCell>
+                  <TableCell width={"80px"}>Quantity</TableCell>
+                  <TableCell width={"80px"}>Price (BDT)</TableCell>
 
-                  <TableCell>
-                    <FileUploadVariant
-                      setState={setVariations}
-                      index={index}
-                      field="images"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <FileUploadVariant
-                      setState={setVariations}
-                      index={index}
-                      field="videos"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <IconButton
-                      onClick={() => handleDeleteVariation(index)}
-                      size="small"
-                    >
-                      <DeleteOutlineOutlined color="primary" />
-                    </IconButton>
-                  </TableCell>
+                  {variationId !== 3 && (
+                    <TableCell sx={{ minWidth: "80px" }}>Images</TableCell>
+                  )}
+
+                  {variationId !== 3 && (
+                    <TableCell sx={{ minWidth: "80px" }}>Videos</TableCell>
+                  )}
+
+                  <TableCell width={"80px"}>Action</TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
+              </TableHead>
+              <TableBody>
+                {variations.map((row, index) => (
+                  <TableRow
+                    key={index}
+                    sx={{
+                      "&:last-child td, &:last-child th": { border: 0 },
+                      "& .MuiTableCell-root": {
+                        padding: "10px",
+                      },
+                    }}
+                  >
+                    {selectedSizes.length > 0 && (
+                      <TableCell component="th" scope="row">
+                        {sizes.find((s) => s.id === row.sizeId)?.name}
+                      </TableCell>
+                    )}
+
+                    {selectedColors.length > 0 && (
+                      <TableCell component="th" scope="row">
+                        {colors.find((s) => s.id === row.colorId)?.name}
+                      </TableCell>
+                    )}
+
+                    <TableCell>
+                      <TextField variant="outlined" size="small" />
+                    </TableCell>
+                    <TableCell>
+                      {/* {row.price} */}
+                      <TextField variant="outlined" size="small" />
+                    </TableCell>
+
+                    {variationId !== 3 && (
+                      <TableCell>
+                        <UploadAttachment
+                          setState={setVariations}
+                          index={index}
+                          field="images"
+                        />
+                      </TableCell>
+                    )}
+
+                    {variationId !== 3 && (
+                      <TableCell>
+                        <UploadAttachment
+                          setState={setVariations}
+                          index={index}
+                          field="images"
+                        />
+                      </TableCell>
+                    )}
+
+                    <TableCell>
+                      <IconButton
+                        onClick={() => handleDeleteVariation(index)}
+                        size="small"
+                      >
+                        <DeleteOutlineOutlined color="primary" />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+
+        {/* File upload separatly for  variationId 3 OR size & color varition */}
+
+        {variationId == 3 && selectedColors.length > 0 && (
+          <>
+            <TableContainer component={Paper} className="mt-5">
+              <Typography
+                variant="body1"
+                sx={{ textAlign: "center", py: 1, fontWeight: 600 }}
+              >
+                {" "}
+                Upload Images & Videos{" "}
+              </Typography>
+
+              <Table>
+                <TableHead>
+                  <TableRow
+                    sx={{
+                      "& .MuiTableCell-root": {
+                        padding: "10px",
+                        fontWeight: 600,
+                      },
+                    }}
+                  >
+                    {selectedColors.length > 0 && (
+                      <TableCell width={"80px"}>Color</TableCell>
+                    )}
+
+                    <TableCell sx={{ minWidth: "80px" }}>Images</TableCell>
+                    <TableCell sx={{ minWidth: "80px" }}>Videos</TableCell>
+                    {/* <TableCell width={"80px"}>Action</TableCell> */}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {selectedColors.map((row, index) => (
+                    <TableRow
+                      key={index}
+                      sx={{
+                        "&:last-child td, &:last-child th": { border: 0 },
+                        "& .MuiTableCell-root": {
+                          padding: "10px",
+                        },
+                      }}
+                    >
+                      {selectedColors.length > 0 && (
+                        <TableCell component="th" scope="row">
+                          {colors.find((s) => row === s.id)?.name}
+                        </TableCell>
+                      )}
+
+                      <TableCell>
+                        <UploadAttachment
+                          setState={setVariations}
+                          index={index}
+                          field="images"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <UploadAttachment
+                          setState={setVariations}
+                          index={index}
+                          field="videos"
+                        />
+                      </TableCell>
+                      {/* <TableCell>
+                        <IconButton
+                          onClick={() => handleDeleteVariation(index)}
+                          size="small"
+                        >
+                          <DeleteOutlineOutlined color="primary" />
+                        </IconButton>
+                      </TableCell> */}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </>
+        )}
+      </Stack>
     </>
   );
 };
