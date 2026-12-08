@@ -45,7 +45,7 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
   const [selectedValue, setSelectedValue] = useState<number>();
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
   // const [selectedColors, setSelectedColors] = useState<number[]>([]);
-  const [selectedColors, setSelectedColors] = useState<number[]>([]);
+  const [selectedColors, setSelectedColors] = useState<SelectedColor[]>([]);
   const [variations, setVariations] = useState<Variation[]>([]);
   const sizes = [
     {
@@ -80,8 +80,8 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
     items,
   }: {
     label: string;
-    setState: Dispatch<SetStateAction<number[]>>;
-    state: number[];
+    setState: Dispatch<SetStateAction<any[]>>;
+    state: any[];
     items: any[];
   }) => (
     <Box className="flex-center gap-3">
@@ -114,12 +114,18 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
         value={selectedValue}
         onClick={(e) => {
           let value = Number(e.currentTarget.value);
-          if (value)
-            setState((prev) =>
-              !prev.includes(value) || prev.length == 0
-                ? [...prev, value]
-                : prev,
-            );
+          if (value) {
+            setState((prev) => {
+              if (label === "color") {
+                if (prev.find((f) => f.id === value)) return prev;
+
+                return [...prev, { id: value, images: [], videos: [] }];
+              }
+
+              return prev.includes(value) ? prev : [...prev, value];
+            });
+          }
+
           setSelectedValue(0);
         }}
       >
@@ -148,14 +154,14 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
           variationResult.forEach((size) => {
             result.push({
               ...size,
-              colorId: c,
+              colorId: c.id,
             });
           });
         });
         variationResult = result;
       } else {
         variationResult = selectedColors.map((c) => ({
-          colorId: c,
+          colorId: c.id,
           quantity: 0,
           price: 0,
           images: [],
@@ -374,7 +380,7 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                     >
                       {selectedColors.length > 0 && (
                         <TableCell component="th" scope="row">
-                          {colors.find((s) => row === s.id)?.name}
+                          {colors.find((s) => row.id === s.id)?.name}
                         </TableCell>
                       )}
 
