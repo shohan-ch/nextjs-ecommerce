@@ -33,8 +33,7 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
   );
 
   useEffect(
-    () => () =>
-      previewUrls.current.forEach((src) => URL.revokeObjectURL(src)),
+    () => () => previewUrls.current.forEach((src) => URL.revokeObjectURL(src)),
     [],
   );
 
