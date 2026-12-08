@@ -4,7 +4,7 @@ import Close from "@mui/icons-material/Close";
 import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
 import { Box, Button, IconButton, Typography } from "@mui/material";
 import type { SxProps } from "@mui/material/styles";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { Variation } from "./ProductUploadByVariation";
 import { useModalService } from "@/providers/ModalProvider";
 import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
@@ -24,12 +24,28 @@ type Preview = {
 const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
   const [previews, setPreviews] = useState<Preview[]>([]);
   const [attachments, setAttachments] = useState<Attachment[]>(data);
+  const previewUrls = useRef(new Map<File, string>());
   const modalService = useModalService();
 
   useEffect(
     () => () => previews.forEach(({ src }) => URL.revokeObjectURL(src)),
     [previews],
   );
+
+  useEffect(
+    () => () =>
+      previewUrls.current.forEach((src) => URL.revokeObjectURL(src)),
+    [],
+  );
+
+  const getPreviewSrc = (file: File) => {
+    let src = previewUrls.current.get(file);
+    if (!src) {
+      src = URL.createObjectURL(file);
+      previewUrls.current.set(file, src);
+    }
+    return src;
+  };
 
   const updateVariation = (files: Attachment[]) => {
     setState((prev) =>
@@ -73,6 +89,7 @@ const UploadAttachment = ({ setState, field, index, data = [] }: Props) => {
           setState={setState}
           field={field}
           onDataChange={setAttachments}
+          getPreviewSrc={getPreviewSrc}
         />
       ),
       width: "md",

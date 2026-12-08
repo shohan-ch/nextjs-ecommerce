@@ -1,14 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Box, Grid, IconButton, Typography, Button } from "@mui/material";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import AddAPhotoOutlinedIcon from "@mui/icons-material/AddAPhotoOutlined";
+import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
 import type { Variation } from "./ProductUploadByVariation";
 import type { SxProps } from "@mui/material/styles";
 import { useModalService } from "@/providers/ModalProvider";
 
 export type Attachment = string | File;
+
+const isVideoAttachment = (attachment: Attachment, field: string) =>
+  field === "videos" ||
+  (typeof attachment === "string"
+    ? /\.(mp4|webm|ogg|mov|m4v)(?:$|[?#])/i.test(attachment)
+    : attachment.type.startsWith("video/"));
 
 type Preview = {
   attachment: Attachment;
@@ -21,6 +28,7 @@ type Props = {
   index: number;
   data: Attachment[];
   onDataChange: (attachments: Attachment[]) => void;
+  getPreviewSrc: (file: File) => string;
 };
 
 const UploadAttachmentEdit = ({
@@ -29,6 +37,7 @@ const UploadAttachmentEdit = ({
   field,
   index,
   onDataChange,
+  getPreviewSrc,
 }: Props) => {
   const modalService = useModalService();
   const maximumFields = 5;
@@ -36,18 +45,8 @@ const UploadAttachmentEdit = ({
     data.map((attachment) => ({
       attachment,
       src:
-        typeof attachment === "string"
-          ? attachment
-          : URL.createObjectURL(attachment),
+        typeof attachment === "string" ? attachment : getPreviewSrc(attachment),
     })),
-  );
-
-  useEffect(
-    () => () =>
-      previews.forEach(({ attachment, src }) => {
-        if (typeof attachment !== "string") URL.revokeObjectURL(src);
-      }),
-    [previews],
   );
 
   const updateAttachments = (attachments: Attachment[]) => {
@@ -57,7 +56,7 @@ const UploadAttachmentEdit = ({
         src:
           typeof attachment === "string"
             ? attachment
-            : URL.createObjectURL(attachment),
+            : getPreviewSrc(attachment),
       })),
     );
     setState((prev) =>
@@ -101,16 +100,31 @@ const UploadAttachmentEdit = ({
             >
               {preview ? (
                 <>
-                  <Box
-                    component="img"
-                    src={preview.src}
-                    alt={
-                      typeof preview.attachment === "string"
-                        ? "Attachment"
-                        : preview.attachment.name
-                    }
-                    sx={styles.image}
-                  />
+                  {isVideoAttachment(preview.attachment, field) ? (
+                    <>
+                      <Box
+                        component="video"
+                        src={preview.src}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        aria-label="Video attachment preview"
+                        sx={styles.image}
+                      />
+                      <PlayArrowRounded sx={styles.playIcon} />
+                    </>
+                  ) : (
+                    <Box
+                      component="img"
+                      src={preview.src}
+                      alt={
+                        typeof preview.attachment === "string"
+                          ? "Attachment"
+                          : preview.attachment.name
+                      }
+                      sx={styles.image}
+                    />
+                  )}
                   <Box sx={styles.actions}>
                     <IconButton
                       color="secondary"
@@ -126,7 +140,7 @@ const UploadAttachmentEdit = ({
                   <Box
                     component="input"
                     type="file"
-                    accept="image/*"
+                    accept={field === "videos" ? "video/*" : "image/*"}
                     onChange={handleUpload}
                     aria-label="Upload attachment"
                     sx={styles.hiddenInput}
@@ -143,7 +157,7 @@ const UploadAttachmentEdit = ({
       </Grid>
 
       <Button
-        sx={{ mt: 5, ml: "auto", display: "block" }}
+        sx={styles.doneButton}
         variant="contained"
         color="primary"
         onClick={() => modalService.close()}
@@ -174,6 +188,18 @@ const styles: Record<string, SxProps> = {
     width: "100%",
     height: "100%",
     objectFit: "cover",
+    background: "gray",
+  },
+  playIcon: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    color: "white",
+    fontSize: 44,
+    bgcolor: "rgba(0,0,0,0.55)",
+    borderRadius: "50%",
+    pointerEvents: "none",
   },
   actions: {
     position: "absolute",
@@ -200,5 +226,10 @@ const styles: Record<string, SxProps> = {
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
+  },
+  doneButton: {
+    mt: 5,
+    ml: "auto",
+    display: "block",
   },
 };

@@ -35,9 +35,16 @@ export type Variation = {
   videos?: any[];
 };
 
+export type SelectedColor = {
+  id: number;
+  images: any[];
+  videos: any[];
+};
+
 const ProductUploadByVariation = ({ variationId, control }: Props) => {
   const [selectedValue, setSelectedValue] = useState<number>();
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
+  // const [selectedColors, setSelectedColors] = useState<number[]>([]);
   const [selectedColors, setSelectedColors] = useState<number[]>([]);
   const [variations, setVariations] = useState<Variation[]>([]);
   const sizes = [
@@ -178,7 +185,6 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
 
   console.log(selectedSizes, "sz");
   console.log(selectedColors, "Color sz");
-
   console.log(variations, "variation");
 
   return (
@@ -288,10 +294,6 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                             "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
                             "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
                             "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            // "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
                           ]}
                         />
                       </TableCell>
@@ -302,7 +304,12 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                         <UploadAttachment
                           setState={setVariations}
                           index={index}
-                          field="images"
+                          field="videos"
+                          // data={[
+                          //   "http://localhost:5000//uploads/images/banners/1795362301611.mp4",
+                          //   "http://localhost:5000//uploads/images/banners/1795362301611.mp4",
+                          //   "http://localhost:5000//uploads/images/banners/1795362301611.mp4",
+                          // ]}
                         />
                       </TableCell>
                     )}
