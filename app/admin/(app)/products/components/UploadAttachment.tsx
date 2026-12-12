@@ -10,7 +10,7 @@ import { useModalService } from "@/providers/ModalProvider";
 import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
 import UploadAttachmentEdit, { type Attachment } from "./UploadAttachmentEdit";
 type Props = {
-  setState: React.Dispatch<React.SetStateAction<Variation[]>>;
+  setState: React.Dispatch<React.SetStateAction<any[]>>;
   field: string;
   index: number;
   data?: Attachment[];

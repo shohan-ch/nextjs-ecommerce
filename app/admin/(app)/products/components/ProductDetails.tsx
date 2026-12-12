@@ -22,7 +22,7 @@ import {
   Stack,
   TextField,
 } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import ProductImagePreview from "./ProductImagePreview";
@@ -48,6 +48,7 @@ type ValidationError = {
 };
 
 const ProductDetails = ({ data }: Props) => {
+  const variationRef = useRef(null);
   const [variaytionId, setVariationId] = useState<number | null>(null);
   const snackbar = useSnackBar();
   const confirmService = useConfirmService();
@@ -70,6 +71,8 @@ const ProductDetails = ({ data }: Props) => {
   }, [data, setValues]);
 
   const onSubmit = async (formData: ProductFormType) => {
+    console.log(variationRef.current, "variationRef");
+
     confirmService.open({
       title: "Are you sure?",
       onOk: async () => {
@@ -204,6 +207,7 @@ const ProductDetails = ({ data }: Props) => {
             <ProductUploadByVariation
               variationId={variaytionId}
               control={control}
+              ref={variationRef}
             />
           ) : (
             <ProductUploadSingle control={control} />

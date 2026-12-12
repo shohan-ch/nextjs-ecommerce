@@ -15,7 +15,13 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from "react";
 import { Control } from "react-hook-form";
 import { ProductFormType } from "./ProductDetails";
 import BaseUpload from "@/componentsBase/Upload/BaseUpload";
@@ -24,6 +30,7 @@ import UploadAttachment from "./UploadAttachment";
 type Props = {
   variationId: number;
   control: Control<ProductFormType>;
+  ref: any;
 };
 
 export type Variation = {
@@ -41,7 +48,7 @@ export type SelectedColor = {
   videos: any[];
 };
 
-const ProductUploadByVariation = ({ variationId, control }: Props) => {
+const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
   const [selectedValue, setSelectedValue] = useState<number>();
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
   // const [selectedColors, setSelectedColors] = useState<number[]>([]);
@@ -118,10 +125,8 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
             setState((prev) => {
               if (label === "color") {
                 if (prev.find((f) => f.id === value)) return prev;
-
                 return [...prev, { id: value, images: [], videos: [] }];
               }
-
               return prev.includes(value) ? prev : [...prev, value];
             });
           }
@@ -189,8 +194,51 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
     }
   };
 
-  console.log(selectedSizes, "sz");
-  console.log(selectedColors, "Color sz");
+  const handleVariationChange = (
+    index: number,
+    field: string,
+    value: string,
+  ) => {
+    setVariations((prev) =>
+      prev.map((f, i) => {
+        if (index == i) {
+          return { ...f, [field]: value };
+        } else {
+          return f;
+        }
+      }),
+    );
+  };
+
+  useImperativeHandle(ref, () => {
+    let data: any[] = [];
+
+    if (variationId === 3) {
+      data = selectedColors.map((s) => {
+        return {
+          ...s,
+          colorId: s.id,
+          variationId,
+          sizes: variations
+            .filter((f) => f.colorId == s.id && f.quantity)
+            .flatMap((f) => ({
+              quantity: f.quantity,
+              price: f.price,
+              sizeId: f.sizeId,
+            })),
+        };
+      });
+    } else {
+      data = variations;
+    }
+
+    return {
+      variations: data,
+    };
+  });
+
+  // console.log(selectedSizes, "sz");
+  // console.log(selectedColors, "Color sz");
   console.log(variations, "variation");
 
   return (
@@ -283,11 +331,29 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
                     )}
 
                     <TableCell>
-                      <TextField variant="outlined" size="small" />
+                      <TextField
+                        variant="outlined"
+                        size="small"
+                        onChange={(e) =>
+                          handleVariationChange(
+                            index,
+                            "quantity",
+                            e.target.value,
+                          )
+                        }
+                        type="number"
+                      />
                     </TableCell>
                     <TableCell>
                       {/* {row.price} */}
-                      <TextField variant="outlined" size="small" />
+                      <TextField
+                        variant="outlined"
+                        size="small"
+                        onChange={(e) =>
+                          handleVariationChange(index, "price", e.target.value)
+                        }
+                        type="number"
+                      />
                     </TableCell>
 
                     {variationId !== 3 && (
@@ -386,14 +452,19 @@ const ProductUploadByVariation = ({ variationId, control }: Props) => {
 
                       <TableCell>
                         <UploadAttachment
-                          setState={setVariations}
+                          setState={setSelectedColors}
                           index={index}
                           field="images"
+                          data={[
+                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+                          ]}
                         />
                       </TableCell>
                       <TableCell>
                         <UploadAttachment
-                          setState={setVariations}
+                          setState={setSelectedColors}
                           index={index}
                           field="videos"
                         />
