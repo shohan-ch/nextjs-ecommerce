@@ -15,16 +15,9 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import {
-  Dispatch,
-  SetStateAction,
-  useEffect,
-  useImperativeHandle,
-  useState,
-} from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import { Control } from "react-hook-form";
 import { ProductFormType } from "./ProductDetails";
-import BaseUpload from "@/componentsBase/Upload/BaseUpload";
 import UploadAttachment from "./UploadAttachment";
 
 type Props = {
@@ -35,6 +28,8 @@ type Props = {
 
 export type Variation = {
   sizeId?: number;
+  weightId?: number;
+  piecesId?: number;
   quantity: number;
   price: number;
   colorId?: number;
@@ -48,9 +43,69 @@ export type SelectedColor = {
   videos: any[];
 };
 
+const getVariationsForSelection = (
+  previous: Variation[],
+  selectedSizes: number[],
+  selectedColors: SelectedColor[],
+  selectedWeights: number[],
+  selectedPieces: number[],
+) => {
+  const sizeIds = selectedSizes.length > 0 ? selectedSizes : [undefined];
+  const colorIds =
+    selectedColors.length > 0
+      ? selectedColors.map((color) => color.id)
+      : [undefined];
+  const weightIds = selectedWeights.length > 0 ? selectedWeights : [undefined];
+  const piecesIds = selectedPieces.length > 0 ? selectedPieces : [undefined];
+
+  if (
+    selectedSizes.length === 0 &&
+    selectedColors.length === 0 &&
+    selectedWeights.length === 0 &&
+    selectedPieces.length === 0
+  ) {
+    return [];
+  }
+
+  const getVariation = (
+    sizeId?: number,
+    colorId?: number,
+    weightId?: number,
+    piecesId?: number,
+  ) =>
+    previous.find(
+      (variation) =>
+        variation.sizeId === sizeId &&
+        variation.colorId === colorId &&
+        variation.weightId === weightId &&
+        variation.piecesId === piecesId,
+    ) ?? {
+      sizeId,
+      colorId,
+      weightId,
+      piecesId,
+      quantity: 0,
+      price: 0,
+      images: [],
+      videos: [],
+    };
+
+  return colorIds.flatMap((colorId) =>
+    sizeIds.flatMap((sizeId) =>
+      weightIds.flatMap((weightId) =>
+        piecesIds.map((piecesId) =>
+          getVariation(sizeId, colorId, weightId, piecesId),
+        ),
+      ),
+    ),
+  );
+};
+
 const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
   const [selectedValue, setSelectedValue] = useState<number>();
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
+  const [selectedWeights, setSelectedWeights] = useState<number[]>([]);
+  const [selectedPieces, setSelectedPieces] = useState<number[]>([]);
   // const [selectedColors, setSelectedColors] = useState<number[]>([]);
   const [selectedColors, setSelectedColors] = useState<SelectedColor[]>([]);
   const [variations, setVariations] = useState<Variation[]>([]);
@@ -79,17 +134,110 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
       name: "Green",
     },
   ];
+  const weights = [
+    {
+      id: 1,
+      name: "1 Kg",
+    },
+    {
+      id: 2,
+      name: "2 Kg",
+    },
+    {
+      id: 3,
+      name: "3 Kg",
+    },
+  ];
+  const pieces = [
+    {
+      id: 1,
+      name: "One",
+    },
+    {
+      id: 2,
+      name: "Two",
+    },
+    {
+      id: 3,
+      name: "Three",
+    },
+  ];
+
+  const addSize = (sizeId: number) => {
+    if (selectedSizes.includes(sizeId)) return;
+
+    const nextSizes = [...selectedSizes, sizeId];
+    setSelectedSizes(nextSizes);
+    setVariations((previous) =>
+      getVariationsForSelection(
+        previous,
+        nextSizes,
+        selectedColors,
+        selectedWeights,
+        selectedPieces,
+      ),
+    );
+  };
+
+  const addColor = (colorId: number) => {
+    if (selectedColors.some((color) => color.id === colorId)) return;
+
+    const nextColors = [
+      ...selectedColors,
+      { id: colorId, images: [], videos: [] },
+    ];
+    setSelectedColors(nextColors);
+    setVariations((previous) =>
+      getVariationsForSelection(
+        previous,
+        selectedSizes,
+        nextColors,
+        selectedWeights,
+        selectedPieces,
+      ),
+    );
+  };
+
+  const addWeight = (weightId: number) => {
+    if (selectedWeights.includes(weightId)) return;
+
+    const nextWeights = [...selectedWeights, weightId];
+    setSelectedWeights(nextWeights);
+    setVariations((previous) =>
+      getVariationsForSelection(
+        previous,
+        selectedSizes,
+        selectedColors,
+        nextWeights,
+        selectedPieces,
+      ),
+    );
+  };
+
+  const addPieces = (piecesId: number) => {
+    if (selectedPieces.includes(piecesId)) return;
+
+    const nextPieces = [...selectedPieces, piecesId];
+    setSelectedPieces(nextPieces);
+    setVariations((previous) =>
+      getVariationsForSelection(
+        previous,
+        selectedSizes,
+        selectedColors,
+        selectedWeights,
+        nextPieces,
+      ),
+    );
+  };
 
   const getVariantOptions = ({
     label,
-    setState,
-    state,
+    onAdd,
     items,
   }: {
     label: string;
-    setState: Dispatch<SetStateAction<any[]>>;
-    state: any[];
-    items: any[];
+    onAdd: (value: number) => void;
+    items: { id: number; name: string }[];
   }) => (
     <Box className="flex-center gap-3">
       <TextField
@@ -120,15 +268,9 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
         type="button"
         value={selectedValue}
         onClick={(e) => {
-          let value = Number(e.currentTarget.value);
+          const value = Number(e.currentTarget.value);
           if (value) {
-            setState((prev) => {
-              if (label === "color") {
-                if (prev.find((f) => f.id === value)) return prev;
-                return [...prev, { id: value, images: [], videos: [] }];
-              }
-              return prev.includes(value) ? prev : [...prev, value];
-            });
+            onAdd(value);
           }
 
           setSelectedValue(0);
@@ -140,47 +282,10 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
   );
 
   useEffect(() => {
-    let variationResult: Variation[] = [];
-
-    if (selectedSizes.length > 0) {
-      variationResult = selectedSizes.map((s) => ({
-        sizeId: s,
-        quantity: 0,
-        price: 0,
-        images: [],
-        videos: [],
-      }));
-    }
-
-    if (selectedColors.length > 0) {
-      let result: Variation[] = [];
-      if (selectedSizes.length) {
-        selectedColors.forEach((c) => {
-          variationResult.forEach((variation) => {
-            result.push({
-              ...variation,
-              colorId: c.id,
-            });
-          });
-        });
-        variationResult = result;
-      } else {
-        variationResult = selectedColors.map((c) => ({
-          colorId: c.id,
-          quantity: 0,
-          price: 0,
-          images: [],
-          videos: [],
-        }));
-      }
-    }
-
-    setVariations(variationResult);
-  }, [selectedSizes, selectedColors]);
-
-  useEffect(() => {
     setSelectedColors([]);
     setSelectedSizes([]);
+    setSelectedWeights([]);
+    setSelectedPieces([]);
     setVariations([]);
   }, [variationId]);
 
@@ -190,14 +295,16 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
     if (updatedVariations.length === 0) {
       setSelectedSizes([]);
       setSelectedColors([]);
+      setSelectedWeights([]);
+      setSelectedPieces([]);
       setSelectedValue(undefined);
     }
   };
 
   const handleVariationChange = (
     index: number,
-    field: string,
-    value: string,
+    field: "quantity" | "price",
+    value: number,
   ) => {
     setVariations((prev) =>
       prev.map((f, i) => {
@@ -251,17 +358,29 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
         {(variationId == 1 || variationId == 3) &&
           getVariantOptions({
             label: "size",
-            setState: setSelectedSizes,
-            state: selectedSizes,
+            onAdd: addSize,
             items: sizes,
           })}
 
         {(variationId == 2 || variationId == 3) &&
           getVariantOptions({
             label: "color",
-            setState: setSelectedColors,
-            state: selectedColors,
+            onAdd: addColor,
             items: colors,
+          })}
+
+        {variationId === 4 &&
+          getVariantOptions({
+            label: "weight",
+            onAdd: addWeight,
+            items: weights,
+          })}
+
+        {variationId === 5 &&
+          getVariantOptions({
+            label: "pieces",
+            onAdd: addPieces,
+            items: pieces,
           })}
       </Stack>
 
@@ -293,6 +412,14 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
                     <TableCell width={"80px"}>Color</TableCell>
                   )}
 
+                  {selectedWeights.length > 0 && (
+                    <TableCell width={"80px"}>Weight</TableCell>
+                  )}
+
+                  {selectedPieces.length > 0 && (
+                    <TableCell width={"80px"}>Pieces</TableCell>
+                  )}
+
                   <TableCell width={"80px"}>Quantity</TableCell>
                   <TableCell width={"80px"}>Price (BDT)</TableCell>
 
@@ -310,7 +437,7 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
               <TableBody>
                 {variations.map((row, index) => (
                   <TableRow
-                    key={index}
+                    key={`${row.colorId ?? "color"}-${row.sizeId ?? "size"}-${row.weightId ?? "weight"}-${row.piecesId ?? "pieces"}`}
                     sx={{
                       "&:last-child td, &:last-child th": { border: 0 },
                       "& .MuiTableCell-root": {
@@ -330,15 +457,34 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
                       </TableCell>
                     )}
 
+                    {selectedWeights.length > 0 && (
+                      <TableCell component="th" scope="row">
+                        {
+                          weights.find((weight) => weight.id === row.weightId)
+                            ?.name
+                        }
+                      </TableCell>
+                    )}
+
+                    {selectedPieces.length > 0 && (
+                      <TableCell component="th" scope="row">
+                        {
+                          pieces.find((piece) => piece.id === row.piecesId)
+                            ?.name
+                        }
+                      </TableCell>
+                    )}
+
                     <TableCell>
                       <TextField
                         variant="outlined"
                         size="small"
+                        value={row.quantity || ""}
                         onChange={(e) =>
                           handleVariationChange(
                             index,
                             "quantity",
-                            e.target.value,
+                            Number(e.target.value),
                           )
                         }
                         type="number"
@@ -349,8 +495,13 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
                       <TextField
                         variant="outlined"
                         size="small"
+                        value={row.price || ""}
                         onChange={(e) =>
-                          handleVariationChange(index, "price", e.target.value)
+                          handleVariationChange(
+                            index,
+                            "price",
+                            Number(e.target.value),
+                          )
                         }
                         type="number"
                       />

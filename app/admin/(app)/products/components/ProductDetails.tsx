@@ -117,6 +117,8 @@ const ProductDetails = ({ data }: Props) => {
     { id: 1, name: "Size" },
     { id: 2, name: "Color" },
     { id: 3, name: "Size & Color" },
+    { id: 4, name: "Weight" },
+    { id: 5, name: "Pieces" },
   ];
 
   return (
