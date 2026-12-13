@@ -27,7 +27,7 @@ const ProductUploadSingle = ({ control }: Props) => {
         <Grid size={6}>
           <BaseUpload
             control={control}
-            name="image"
+            name="video"
             type="drop"
             label="Videos"
             isMultiple
@@ -39,8 +39,8 @@ const ProductUploadSingle = ({ control }: Props) => {
             placeHolder="Price"
             label="Price *"
             control={control}
-            name="name"
-            inputType="text"
+            name="price"
+            inputType="number"
           />
         </Grid>
 
@@ -49,8 +49,8 @@ const ProductUploadSingle = ({ control }: Props) => {
             placeHolder="Quantity"
             label="Quantity *"
             control={control}
-            name="name"
-            inputType="text"
+            name="quantity"
+            inputType="number"
           />
         </Grid>
       </Grid>

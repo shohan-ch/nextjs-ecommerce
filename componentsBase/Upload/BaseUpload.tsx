@@ -25,7 +25,7 @@ export default function BaseUpload({
       control={control}
       name={name}
       render={({ field, fieldState }) => {
-        // console.log("error", fieldState.invalid);
+        // console.log("error",  fieldState);
         return (
           <>
             {type === "drop" && (

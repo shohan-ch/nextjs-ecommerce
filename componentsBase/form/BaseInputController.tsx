@@ -79,6 +79,15 @@ const BaseInputController = (props: Props) => {
                   id={field.name}
                   type={inputType}
                   {...field}
+                  onChange={(e) =>
+                    field.onChange(
+                      inputType === "number"
+                        ? e.target.value === ""
+                          ? ""
+                          : Number(e.target.value)
+                        : e.target.value,
+                    )
+                  }
                   label={placeHolder || label}
                   error={fieldState.invalid}
                   helperText={fieldState.error?.message || textShowFirstLoad}

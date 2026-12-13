@@ -336,7 +336,7 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
         };
       });
     } else {
-      data = variations;
+      data = variations.flatMap((f) => ({ ...f, variationId }));
     }
 
     return {

@@ -34,11 +34,17 @@ type Props = {
   data?: IProduct;
 };
 
-const ProductFormSchema = (image?: string) =>
+const ProductFormSchema = (
+  image?: string,
+  variationId: number | undefined = undefined,
+) =>
   z.object({
     name: z.string("Name is required").trim().nonempty(),
     description: z.string("Description is required").trim().nonempty(),
-    // image: image ? z.file().optional() : z.file("Image is required").min(1),
+    image: !variationId ? z.array(z.file(), "Image is required") : z.any(),
+    video: !variationId ? z.array(z.file(), "Video is required") : z.any(),
+    price: !variationId ? z.number("Price is required").min(0) : z.any(),
+    quantity: !variationId ? z.number("Quantity is required").min(0) : z.any(),
   });
 
 export type ProductFormType = z.infer<ReturnType<typeof ProductFormSchema>>;
@@ -48,17 +54,17 @@ type ValidationError = {
 };
 
 const ProductDetails = ({ data }: Props) => {
-  const variationRef = useRef(null);
-  const [variaytionId, setVariationId] = useState<number | null>(null);
+  const variationRef = useRef<null | { variations: any }>(null);
+  const [variationId, setVariationId] = useState<number | undefined>(undefined);
   const snackbar = useSnackBar();
   const confirmService = useConfirmService();
   const [createApi] = useCreateProductMutation();
   const [updateApi] = useUpdateProductMutation();
   const modal = useModalService();
-  const { control, handleSubmit, setError, setValues } =
+  const { control, handleSubmit, setError, setValues, reset } =
     useForm<ProductFormType>({
       mode: "onChange",
-      resolver: zodResolver(ProductFormSchema(data?.image)),
+      resolver: zodResolver(ProductFormSchema(data?.image, variationId)),
     });
 
   useEffect(() => {
@@ -71,17 +77,26 @@ const ProductDetails = ({ data }: Props) => {
   }, [data, setValues]);
 
   const onSubmit = async (formData: ProductFormType) => {
-    console.log(variationRef.current, "variationRef");
+    // console.log(variationRef.current, "variationRef");
+    // console.log(formData, "formData");
+
+    let data: any = { ...formData, variationId };
+    if (variationId) {
+      let variationsData = variationRef.current?.variations;
+      data = { ...data, variations: variationsData };
+    }
+
+    console.log(data, "data");
 
     confirmService.open({
       title: "Are you sure?",
       onOk: async () => {
         try {
-          if (data) {
-            await updateApi({ ...formData, id: data.id }).unwrap();
-          } else {
-            await createApi(formData).unwrap();
-          }
+          // if (data) {
+          //   await updateApi({ ...formData, id: data.id }).unwrap();
+          // } else {
+          //   await createApi(formData).unwrap();
+          // }
           snackbar?.open({
             type: "success",
             message: (data ? "Updated" : "Create") + " Successfully",
@@ -162,19 +177,22 @@ const ProductDetails = ({ data }: Props) => {
                 label="Select variation"
                 fullWidth
                 size="small"
-                value={variaytionId ?? ""}
-                onChange={(e) => setVariationId(Number(e.target.value))}
+                value={variationId ?? ""}
+                onChange={(e) => {
+                  setVariationId(Number(e.target.value));
+                  reset();
+                }}
                 slotProps={{
                   select: {
-                    IconComponent: variaytionId ? () => null : undefined,
-                    endAdornment: variaytionId && (
+                    IconComponent: variationId ? () => null : undefined,
+                    endAdornment: variationId && (
                       <InputAdornment position="end" sx={{ mr: "-8px" }}>
                         <IconButton
                           size="small"
                           edge="end"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setVariationId(null);
+                            setVariationId(undefined);
                           }}
                           sx={{ mr: "-20px !important" }}
                         >
@@ -205,9 +223,9 @@ const ProductDetails = ({ data }: Props) => {
             </Grid>
           </Grid>
 
-          {variaytionId ? (
+          {variationId ? (
             <ProductUploadByVariation
-              variationId={variaytionId}
+              variationId={variationId}
               control={control}
               ref={variationRef}
             />
