@@ -136,6 +136,15 @@ const ProductDetails = ({ data }: Props) => {
     { id: 5, name: "Pieces" },
   ];
 
+  const handleResetForm = () => {
+    reset({
+      price: undefined,
+      quantity: undefined,
+      image: [],
+      video: [],
+    });
+  };
+
   return (
     <>
       <Box
@@ -180,7 +189,7 @@ const ProductDetails = ({ data }: Props) => {
                 value={variationId ?? ""}
                 onChange={(e) => {
                   setVariationId(Number(e.target.value));
-                  reset();
+                  handleResetForm();
                 }}
                 slotProps={{
                   select: {
