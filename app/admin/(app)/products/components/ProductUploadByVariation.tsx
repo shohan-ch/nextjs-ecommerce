@@ -142,7 +142,7 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
   useEffect(() => {
     let variationResult: Variation[] = [];
 
-    if (selectedSizes.length) {
+    if (selectedSizes.length > 0) {
       variationResult = selectedSizes.map((s) => ({
         sizeId: s,
         quantity: 0,
@@ -152,13 +152,13 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
       }));
     }
 
-    if (selectedColors.length) {
+    if (selectedColors.length > 0) {
       let result: Variation[] = [];
       if (selectedSizes.length) {
         selectedColors.forEach((c) => {
-          variationResult.forEach((size) => {
+          variationResult.forEach((variation) => {
             result.push({
-              ...size,
+              ...variation,
               colorId: c.id,
             });
           });
@@ -237,8 +237,8 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
     };
   });
 
-  // console.log(selectedSizes, "sz");
-  // console.log(selectedColors, "Color sz");
+  console.log(selectedSizes, "Sizes");
+  console.log(selectedColors, "Colors");
   console.log(variations, "variation");
 
   return (
