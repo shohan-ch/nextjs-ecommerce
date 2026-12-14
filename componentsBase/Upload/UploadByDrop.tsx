@@ -11,6 +11,7 @@ import { styled } from "@mui/material/styles";
 import React from "react";
 import { ControllerRenderProps } from "react-hook-form";
 import { undefined } from "zod";
+import UploadByDropEdit from "./UploadByDropEdit";
 
 type Props = {
   label?: string;
@@ -128,81 +129,89 @@ const UploadByDrop = ({
         </Typography>
       )}
 
-      <Box
-        sx={{
-          ...styles.wrapper,
-          borderColor: isDragging ? "primary.main" : "divider",
-          bgcolor: isDragging ? "action.hover" : "background.paper",
-        }}
-        onDragEnter={(event: React.DragEvent<HTMLDivElement>) => {
-          event.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragOver={(event: React.DragEvent<HTMLDivElement>) =>
-          event.preventDefault()
-        }
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-      >
-        <ImageOutlinedIcon sx={styles.dropIcon} />
-        <Typography variant="body2" sx={styles.dropText}>
-          Drag & drop {label.toLowerCase()} here
-        </Typography>
-        <Typography variant="body2" sx={styles.orText}>
-          or
-        </Typography>
-        <Button
-          component="label"
-          variant="contained"
-          startIcon={<CloudUploadIcon />}
-          sx={styles.uploadButton}
-        >
-          Upload {label}
-          <VisuallyHiddenInput
-            type="file"
-            onChange={(e) => {
-              if (e.target.files)
-                handleFiles(Array.from(e.target.files).slice(0, 6));
+      {previewFiles ? (
+        <>
+          <UploadByDropEdit field={field} previewFiles={previewFiles} />
+        </>
+      ) : (
+        <>
+          <Box
+            sx={{
+              ...styles.wrapper,
+              borderColor: isDragging ? "primary.main" : "divider",
+              bgcolor: isDragging ? "action.hover" : "background.paper",
             }}
-            multiple={isMultiple}
-            max={6}
-          />
-        </Button>
-      </Box>
+            onDragEnter={(event: React.DragEvent<HTMLDivElement>) => {
+              event.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragOver={(event: React.DragEvent<HTMLDivElement>) =>
+              event.preventDefault()
+            }
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={handleDrop}
+          >
+            <ImageOutlinedIcon sx={styles.dropIcon} />
+            <Typography variant="body2" sx={styles.dropText}>
+              Drag & drop {label.toLowerCase()} here
+            </Typography>
+            <Typography variant="body2" sx={styles.orText}>
+              or
+            </Typography>
+            <Button
+              component="label"
+              variant="contained"
+              startIcon={<CloudUploadIcon />}
+              sx={styles.uploadButton}
+            >
+              Upload {label}
+              <VisuallyHiddenInput
+                type="file"
+                onChange={(e) => {
+                  if (e.target.files)
+                    handleFiles(Array.from(e.target.files).slice(0, 6));
+                }}
+                multiple={isMultiple}
+                max={6}
+              />
+            </Button>
+          </Box>
 
-      {previews.length > 0 && (
-        <Box component="ul" sx={styles.uploadList}>
-          {previews.map((preview) => (
-            <Box component="li" key={preview.id} sx={styles.uploadItem}>
-              <Box sx={styles.preview}>
-                {preview.src &&
-                (preview.file.type.startsWith("image/") ||
-                  preview.file.type.startsWith("video/")) ? (
-                  <Box
-                    component="img"
-                    src={preview.src}
-                    alt={preview.file.name}
-                    sx={styles.previewImage}
-                  />
-                ) : (
-                  <Typography variant="caption">File</Typography>
-                )}
-                {preview.file.type.startsWith("video/") && (
-                  <PlayArrowRoundedIcon sx={styles.playIcon} />
-                )}
-              </Box>
-              <Button
-                aria-label={`Remove ${preview.file.name}`}
-                color="inherit"
-                size="small"
-                onClick={() => handleRemove(preview.id)}
-                sx={styles.removeButton}
-              >
-                <DeleteOutlinedIcon fontSize="small" />
-              </Button>
+          {previews.length > 0 && (
+            <Box component="ul" sx={styles.uploadList}>
+              {previews.map((preview) => (
+                <Box component="li" key={preview.id} sx={styles.uploadItem}>
+                  <Box sx={styles.preview}>
+                    {preview.src &&
+                    (preview.file.type.startsWith("image/") ||
+                      preview.file.type.startsWith("video/")) ? (
+                      <Box
+                        component="img"
+                        src={preview.src}
+                        alt={preview.file.name}
+                        sx={styles.previewImage}
+                      />
+                    ) : (
+                      <Typography variant="caption">File</Typography>
+                    )}
+                    {preview.file.type.startsWith("video/") && (
+                      <PlayArrowRoundedIcon sx={styles.playIcon} />
+                    )}
+                  </Box>
+                  <Button
+                    aria-label={`Remove ${preview.file.name}`}
+                    color="inherit"
+                    size="small"
+                    onClick={() => handleRemove(preview.id)}
+                    sx={styles.removeButton}
+                  >
+                    <DeleteOutlinedIcon fontSize="small" />
+                  </Button>
+                </Box>
+              ))}
             </Box>
-          ))}
-        </Box>
+          )}
+        </>
       )}
     </>
   );
