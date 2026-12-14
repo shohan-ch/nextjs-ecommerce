@@ -10,6 +10,7 @@ type Props = {
   isMultiple?: boolean;
   label?: string;
   type?: "button" | "drop";
+  previewFiles?: string | string[] | undefined;
 };
 
 export default function BaseUpload({
@@ -18,6 +19,7 @@ export default function BaseUpload({
   isMultiple = false,
   label,
   type = "button",
+  previewFiles = undefined,
 }: Props) {
   //   console.log("prev", previews);
   return (
@@ -33,6 +35,7 @@ export default function BaseUpload({
                 field={field}
                 isMultiple={isMultiple}
                 label={label}
+                previewFiles={previewFiles}
               ></UploadByDrop>
             )}
 

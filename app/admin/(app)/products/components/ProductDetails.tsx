@@ -28,21 +28,76 @@ import { z } from "zod";
 import ProductImagePreview from "./ProductImagePreview";
 import ProductUploadSingle from "./ProductUploadSingle";
 import ProductUploadByVariation from "./ProductUploadByVariation";
-import { CloseOutlined } from "@mui/icons-material";
+import { Api, CloseOutlined } from "@mui/icons-material";
 
 type Props = {
   data?: IProduct;
 };
 
-const ProductFormSchema = (
-  image?: string,
-  variationId: number | undefined = undefined,
-) =>
+let apiData = {
+  name: "Product 1",
+  description: "Product description",
+  variationId: null,
+  price: 12,
+  quantity: 100,
+  images: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
+  videos: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
+  // variations: [
+  //   {
+  //     colorId: 1,
+  //     images: [
+  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //     ],
+  //     videos: [
+  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //     ],
+  //     sizes: [
+  //       {
+  //         sizeId: 1,
+  //         price: 99,
+  //         quantity: 999,
+  //       },
+  //     ],
+  //   },
+
+  //   {
+  //     sizeId: 1,
+  //     quantity: 100,
+  //     price: 5000,
+  //     images: [
+  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //     ],
+  //     videos: [
+  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //     ],
+  //   },
+
+  //   {
+  //     sizeId: 2,
+  //     quantity: 80,
+  //     price: 400,
+  //     images: [
+  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //     ],
+  //     videos: [
+  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //     ],
+  //   },
+  // ],
+};
+
+const ProductFormSchema = (data?: any, variationId: number | null = null) =>
   z.object({
     name: z.string("Name is required").trim().nonempty(),
     description: z.string("Description is required").trim().nonempty(),
-    image: !variationId ? z.array(z.file(), "Image is required") : z.any(),
-    video: !variationId ? z.array(z.file(), "Video is required") : z.any(),
+    images:
+      !variationId && !data.images
+        ? z.array(z.file(), "Image is required")
+        : z.any(),
+    videos:
+      !variationId && data.videos
+        ? z.array(z.file(), "Video is required")
+        : z.any(),
     price: !variationId ? z.number("Price is required").min(0) : z.any(),
     quantity: !variationId ? z.number("Quantity is required").min(0) : z.any(),
   });
@@ -55,7 +110,7 @@ type ValidationError = {
 
 const ProductDetails = ({ data }: Props) => {
   const variationRef = useRef<null | { variations: any }>(null);
-  const [variationId, setVariationId] = useState<number | undefined>(undefined);
+  const [variationId, setVariationId] = useState<number | null>(null);
   const snackbar = useSnackBar();
   const confirmService = useConfirmService();
   const [createApi] = useCreateProductMutation();
@@ -64,22 +119,21 @@ const ProductDetails = ({ data }: Props) => {
   const { control, handleSubmit, setError, setValues, reset } =
     useForm<ProductFormType>({
       mode: "onChange",
-      resolver: zodResolver(ProductFormSchema(data?.image, variationId)),
+      resolver: zodResolver(ProductFormSchema(apiData, variationId)),
     });
-
   useEffect(() => {
-    if (data) {
+    if (true) {
+      setVariationId(apiData.variationId);
       setValues({
-        name: data.name,
-        description: data.description,
+        name: apiData.name,
+        description: apiData.description,
+        price: apiData.price,
+        quantity: apiData.quantity,
       });
     }
-  }, [data, setValues]);
+  }, []);
 
   const onSubmit = async (formData: ProductFormType) => {
-    // console.log(variationRef.current, "variationRef");
-    // console.log(formData, "formData");
-
     let data: any = { ...formData, variationId };
     if (variationId) {
       let variationsData = variationRef.current?.variations;
@@ -138,10 +192,12 @@ const ProductDetails = ({ data }: Props) => {
 
   const handleResetForm = () => {
     reset({
+      name: "",
+      description: "",
       price: undefined,
       quantity: undefined,
-      image: [],
-      video: [],
+      images: [],
+      videos: [],
     });
   };
 
@@ -201,7 +257,7 @@ const ProductDetails = ({ data }: Props) => {
                           edge="end"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setVariationId(undefined);
+                            setVariationId(null);
                           }}
                           sx={{ mr: "-20px !important" }}
                         >
@@ -239,7 +295,7 @@ const ProductDetails = ({ data }: Props) => {
               ref={variationRef}
             />
           ) : (
-            <ProductUploadSingle control={control} />
+            <ProductUploadSingle previewData={apiData} control={control} />
           )}
 
           {/* {data?.image && <ProductImagePreview image={data.image} />} */}

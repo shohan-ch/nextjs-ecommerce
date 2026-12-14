@@ -10,11 +10,13 @@ import type { SxProps, Theme } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import React from "react";
 import { ControllerRenderProps } from "react-hook-form";
+import { undefined } from "zod";
 
 type Props = {
   label?: string;
   isMultiple?: boolean;
   field: ControllerRenderProps;
+  previewFiles?: any;
 };
 
 const VisuallyHiddenInput = styled("input")({
@@ -37,7 +39,8 @@ type Preview = {
 const createVideoThumbnail = (file: File, onLoad: (src: string) => void) => {
   const video = document.createElement("video");
   const url = URL.createObjectURL(file);
-  video.onloadedmetadata = () => (video.currentTime = Math.min(0.1, video.duration / 2));
+  video.onloadedmetadata = () =>
+    (video.currentTime = Math.min(0.1, video.duration / 2));
   video.onseeked = () => {
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;
@@ -54,6 +57,7 @@ const UploadByDrop = ({
   field,
   isMultiple = false,
   label = "Files",
+  previewFiles = undefined,
 }: Props) => {
   const [previews, setPreviews] = React.useState<Preview[]>([]);
   const [isDragging, setIsDragging] = React.useState(false);
@@ -126,17 +130,8 @@ const UploadByDrop = ({
 
       <Box
         sx={{
-          minHeight: 150,
-          border: "1px dashed",
+          ...styles.wrapper,
           borderColor: isDragging ? "primary.main" : "divider",
-          borderRadius: 1.5,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 0.25,
-          px: 2,
-          py: 1.5,
           bgcolor: isDragging ? "action.hover" : "background.paper",
         }}
         onDragEnter={(event: React.DragEvent<HTMLDivElement>) => {
@@ -165,10 +160,12 @@ const UploadByDrop = ({
           Upload {label}
           <VisuallyHiddenInput
             type="file"
-            onChange={(event) =>
-              event.target.files && handleFiles(event.target.files)
-            }
+            onChange={(e) => {
+              if (e.target.files)
+                handleFiles(Array.from(e.target.files).slice(0, 6));
+            }}
             multiple={isMultiple}
+            max={6}
           />
         </Button>
       </Box>
@@ -214,6 +211,18 @@ const UploadByDrop = ({
 export default UploadByDrop;
 
 const styles: Record<string, SxProps<Theme>> = {
+  wrapper: {
+    minHeight: 150,
+    border: "1px dashed",
+    borderRadius: 1.5,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 0.25,
+    px: 2,
+    py: 1.5,
+  },
   label: {
     color: "black",
     fontWeight: "bold",

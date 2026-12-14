@@ -7,9 +7,10 @@ import { ProductFormType } from "./ProductDetails";
 
 type Props = {
   control: Control<ProductFormType>;
+  previewData?: any;
 };
 
-const ProductUploadSingle = ({ control }: Props) => {
+const ProductUploadSingle = ({ control, previewData = undefined }: Props) => {
   return (
     <>
       {/* Witout variation */}
@@ -22,6 +23,7 @@ const ProductUploadSingle = ({ control }: Props) => {
             label="Images *"
             isMultiple
             type="drop"
+            previewFiles={previewData?.images}
           />
         </Grid>
         <Grid size={6}>
@@ -31,6 +33,7 @@ const ProductUploadSingle = ({ control }: Props) => {
             type="drop"
             label="Videos"
             isMultiple
+            previewFiles={previewData?.images}
           />
         </Grid>
 
