@@ -40,7 +40,13 @@ let apiData = {
   variationId: null,
   price: 12,
   quantity: 100,
-  images: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
+  images: [
+    "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    "http://localhost:5000//uploads/images/categories/1797311716104.png",
+    "http://localhost:5000//uploads/images/categories/1797311675799.jpeg",
+    "http://localhost:5000//uploads/images/categories/1797311687381.jpeg",
+    "http://localhost:5000//uploads/images/categories/1797311649192.jpeg",
+  ],
   videos: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
   // variations: [
   //   {

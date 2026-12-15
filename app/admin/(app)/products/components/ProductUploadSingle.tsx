@@ -33,7 +33,7 @@ const ProductUploadSingle = ({ control, previewData = undefined }: Props) => {
             type="drop"
             label="Videos"
             isMultiple
-            previewFiles={previewData?.images}
+            previewFiles={previewData?.videos}
           />
         </Grid>
 

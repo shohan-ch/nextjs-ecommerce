@@ -169,7 +169,7 @@ const UploadByDrop = ({
                 type="file"
                 onChange={(e) => {
                   if (e.target.files)
-                    handleFiles(Array.from(e.target.files).slice(0, 6));
+                    handleFiles(Array.from(e.target.files).slice(0, 5));
                 }}
                 multiple={isMultiple}
                 max={6}

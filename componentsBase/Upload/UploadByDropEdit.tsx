@@ -95,7 +95,7 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
   const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || previews.length >= 6) return;
+    if (!file || previews.length >= 5) return;
 
     updatePreviews([
       ...previews,
@@ -121,19 +121,13 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
 
   return (
     <>
-      {/* {label && (
-        <Typography variant="body2" sx={styles.label}>
-          {label}
-        </Typography>
-      )} */}
-
       <Grid container spacing={2}>
-        {Array.from({ length: 6 }, (_, index) => {
+        {Array.from({ length: 5 }, (_, index) => {
           const preview = previews[index];
 
           return (
             <Grid
-              size={3}
+              size={4}
               key={preview?.id ?? `upload-${index}`}
               sx={preview ? styles.previewItem : styles.uploadItem}
             >
@@ -199,7 +193,7 @@ const styles: Record<string, SxProps<Theme>> = {
     display: "block",
   },
   previewItem: {
-    height: 160,
+    height: 120,
     position: "relative",
     "&:hover .upload-edit-actions": {
       visibility: "visible",
@@ -207,7 +201,7 @@ const styles: Record<string, SxProps<Theme>> = {
     },
   },
   uploadItem: {
-    height: 160,
+    height: 120,
     bgcolor: "secondary.light",
   },
   image: {
