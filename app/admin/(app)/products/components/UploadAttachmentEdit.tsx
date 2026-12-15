@@ -40,7 +40,7 @@ const UploadAttachmentEdit = ({
   getPreviewSrc,
 }: Props) => {
   const modalService = useModalService();
-  const maximumFields = 6;
+  const maximumFields = 5;
   const [previews, setPreviews] = useState<Preview[]>(() =>
     data.map((attachment) => ({
       attachment,

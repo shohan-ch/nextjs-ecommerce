@@ -2,6 +2,7 @@
 
 import AddAPhotoOutlinedIcon from "@mui/icons-material/AddAPhotoOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import { Box, Grid, IconButton, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { ControllerRenderProps } from "react-hook-form";
@@ -20,6 +21,8 @@ type Props = {
   label?: string;
   previewFiles?: string[];
 };
+
+const MAX_FILES = 5;
 
 const isAttachment = (value: unknown): value is Attachment =>
   typeof value === "string" ||
@@ -40,20 +43,26 @@ const getInitialAttachments = (
       (attachment) =>
         typeof attachment !== "string" || !urls.includes(attachment),
     ),
-  ].slice(0, 6);
+  ].slice(0, MAX_FILES);
 };
 
 const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
-  const [previews, setPreviews] = useState<Preview[]>(() =>
-    getInitialAttachments(field.value, previewFiles).map(
-      (attachment, index) => ({
-        id: `existing-${index}`,
-        attachment,
-        src: typeof attachment === "string" ? attachment : "",
-      }),
-    ),
-  );
+  const [previews, setPreviews] = useState<Array<Preview | null>>(() => {
+    const initialPreviews = getInitialAttachments(
+      field.value,
+      previewFiles,
+    ).map((attachment, index) => ({
+      id: `existing-${index}`,
+      attachment,
+      src: typeof attachment === "string" ? attachment : "",
+    }));
+    return Array.from(
+    { length: MAX_FILES },
+    (_, index) => initialPreviews[index] ?? null,
+    );
+  });
   const initialized = useRef(false);
+  const nextUploadId = useRef(0);
   const objectUrls = useRef(new Map<File, string>());
   const onChange = field.onChange;
 
@@ -87,27 +96,43 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
     };
   }, []);
 
-  const updatePreviews = (nextPreviews: Preview[]) => {
-    setPreviews(nextPreviews);
-    field.onChange(nextPreviews.map(({ attachment }) => attachment));
+  const updatePreviews = (nextPreviews: Array<Preview | null>) => {
+    const limitedPreviews = Array.from(
+      { length: MAX_FILES },
+      (_, index) => nextPreviews[index] ?? null,
+    );
+    setPreviews(limitedPreviews);
+    field.onChange(
+      limitedPreviews
+        .flatMap((preview) => (preview ? [preview.attachment] : []))
+        .slice(0, MAX_FILES),
+    );
   };
 
-  const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUpload = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    index: number,
+  ) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || previews.length >= 5) return;
+    if (
+      !file ||
+      previews[index] ||
+      previews.filter(Boolean).length >= MAX_FILES
+    ) {
+      return;
+    }
 
-    updatePreviews([
-      ...previews,
-      {
-        id: `${file.name}-${file.lastModified}-${Math.random()}`,
-        attachment: file,
-        src: getObjectUrl(file),
-      },
-    ]);
+    const nextPreviews = [...previews];
+    nextPreviews[index] = {
+      id: `upload-${nextUploadId.current++}`,
+      attachment: file,
+      src: getObjectUrl(file),
+    };
+    updatePreviews(nextPreviews);
   };
 
-  const handleRemove = (preview: Preview) => {
+  const handleRemove = (preview: Preview, index: number) => {
     if (preview.attachment instanceof File) {
       const url = objectUrls.current.get(preview.attachment);
       if (url) {
@@ -116,15 +141,20 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
       }
     }
 
-    updatePreviews(previews.filter((item) => item.id !== preview.id));
+    const nextPreviews = [...previews];
+    nextPreviews[index] = null;
+    updatePreviews(nextPreviews);
   };
+
+  const isVideo = (attachment: Attachment) =>
+    typeof attachment === "string"
+      ? /\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(attachment)
+      : attachment.type.startsWith("video/");
 
   return (
     <>
       <Grid container spacing={2}>
-        {Array.from({ length: 5 }, (_, index) => {
-          const preview = previews[index];
-
+        {previews.slice(0, MAX_FILES).map((preview, index) => {
           return (
             <Grid
               size={4}
@@ -133,22 +163,41 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
             >
               {preview ? (
                 <>
-                  <Box
-                    component="img"
-                    src={preview.src}
-                    alt={
-                      typeof preview.attachment === "string"
-                        ? "Image attachment"
-                        : preview.attachment.name
-                    }
-                    sx={styles.image}
-                  />
+                  {isVideo(preview.attachment) ? (
+                    <>
+                      <Box
+                        component="video"
+                        src={preview.src}
+                        aria-label={
+                          typeof preview.attachment === "string"
+                            ? "Video attachment"
+                            : preview.attachment.name
+                        }
+                        muted
+                        playsInline
+                        preload="metadata"
+                        sx={styles.image}
+                      />
+                      <PlayArrowRoundedIcon sx={styles.playIcon} />
+                    </>
+                  ) : (
+                    <Box
+                      component="img"
+                      src={preview.src}
+                      alt={
+                        typeof preview.attachment === "string"
+                          ? "Image attachment"
+                          : preview.attachment.name
+                      }
+                      sx={styles.image}
+                    />
+                  )}
                   <Box className="upload-edit-actions" sx={styles.actions}>
                     <IconButton
                       type="button"
                       color="secondary"
-                      aria-label={`Delete image ${index + 1}`}
-                      onClick={() => handleRemove(preview)}
+                      aria-label={`Delete attachment ${index + 1}`}
+                      onClick={() => handleRemove(preview, index)}
                     >
                       <DeleteOutlineOutlinedIcon />
                     </IconButton>
@@ -159,9 +208,11 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
                   <Box
                     component="input"
                     type="file"
-                    accept="image/*"
-                    onChange={handleUpload}
-                    aria-label="Upload image"
+                    accept="image/*,video/*"
+                    onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                      handleUpload(event, index)
+                    }
+                    aria-label={`Upload ${label.toLowerCase()} or video`}
                     sx={styles.hiddenInput}
                   />
                   <IconButton
@@ -209,6 +260,19 @@ const styles: Record<string, SxProps<Theme>> = {
     height: "100%",
     objectFit: "cover",
     background: "gray",
+  },
+  playIcon: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: 34,
+    height: 34,
+    p: 0.25,
+    borderRadius: "50%",
+    bgcolor: "rgba(0, 0, 0, 0.65)",
+    color: "white",
+    pointerEvents: "none",
   },
   actions: {
     position: "absolute",
