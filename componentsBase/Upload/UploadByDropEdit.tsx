@@ -57,8 +57,8 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
       src: typeof attachment === "string" ? attachment : "",
     }));
     return Array.from(
-    { length: MAX_FILES },
-    (_, index) => initialPreviews[index] ?? null,
+      { length: MAX_FILES },
+      (_, index) => initialPreviews[index] ?? null,
     );
   });
   const initialized = useRef(false);
@@ -158,7 +158,7 @@ const UploadByDropEdit = ({ field, label = "Images", previewFiles }: Props) => {
           return (
             <Grid
               size={4}
-              key={preview?.id ?? `upload-${index}`}
+              key={preview?.id ?? `upload-${index} + ${field.name}`}
               sx={preview ? styles.previewItem : styles.uploadItem}
             >
               {preview ? (

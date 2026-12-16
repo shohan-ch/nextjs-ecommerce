@@ -141,12 +141,11 @@ const ProductDetails = ({ data }: Props) => {
 
   const onSubmit = async (formData: ProductFormType) => {
     let data: any = { ...formData, variationId };
+    console.log(data, "data");
     if (variationId) {
       let variationsData = variationRef.current?.variations;
       data = { ...data, variations: variationsData };
     }
-
-    console.log(data, "data");
 
     confirmService.open({
       title: "Are you sure?",
