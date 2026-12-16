@@ -101,7 +101,7 @@ const ProductFormSchema = (data?: any, variationId: number | null = null) =>
         ? z.array(z.file(), "Image is required")
         : z.any(),
     videos:
-      !variationId && data.videos
+      !variationId && !data.videos
         ? z.array(z.file(), "Video is required")
         : z.any(),
     price: !variationId ? z.number("Price is required").min(0) : z.any(),
@@ -122,11 +122,17 @@ const ProductDetails = ({ data }: Props) => {
   const [createApi] = useCreateProductMutation();
   const [updateApi] = useUpdateProductMutation();
   const modal = useModalService();
-  const { control, handleSubmit, setError, setValues, reset } =
-    useForm<ProductFormType>({
-      mode: "onChange",
-      resolver: zodResolver(ProductFormSchema(apiData, variationId)),
-    });
+  const {
+    control,
+    handleSubmit,
+    setError,
+    setValues,
+    reset,
+    formState: { errors },
+  } = useForm<ProductFormType>({
+    mode: "onChange",
+    resolver: zodResolver(ProductFormSchema(apiData, variationId)),
+  });
   useEffect(() => {
     if (true) {
       setVariationId(apiData.variationId);
@@ -206,6 +212,7 @@ const ProductDetails = ({ data }: Props) => {
     });
   };
 
+  console.log(errors, "form error");
   return (
     <>
       <Box

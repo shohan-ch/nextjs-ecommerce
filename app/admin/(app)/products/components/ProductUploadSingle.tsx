@@ -19,7 +19,7 @@ const ProductUploadSingle = ({ control, previewData = undefined }: Props) => {
         <Grid size={6}>
           <BaseUpload
             control={control}
-            name="image"
+            name="images"
             label="Images *"
             isMultiple
             type="drop"
@@ -29,7 +29,7 @@ const ProductUploadSingle = ({ control, previewData = undefined }: Props) => {
         <Grid size={6}>
           <BaseUpload
             control={control}
-            name="video"
+            name="videos"
             type="drop"
             label="Videos"
             isMultiple
