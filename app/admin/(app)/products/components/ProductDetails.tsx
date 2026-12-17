@@ -141,7 +141,10 @@ type ValidationError = {
 };
 
 const ProductDetails = ({ data }: Props) => {
-  const variationRef = useRef<null | { variations: any }>(null);
+  const variationRef = useRef<null | {
+    variations: any;
+    resetVariation: () => void;
+  }>(null);
   const [variationId, setVariationId] = useState<number | null>(null);
   const snackbar = useSnackBar();
   const confirmService = useConfirmService();
@@ -268,6 +271,7 @@ const ProductDetails = ({ data }: Props) => {
                 onChange={(e) => {
                   setVariationId(Number(e.target.value));
                   handleResetForm();
+                  variationRef.current?.resetVariation();
                 }}
                 slotProps={{
                   select: {
@@ -315,8 +319,8 @@ const ProductDetails = ({ data }: Props) => {
               variationId={variationId}
               control={control}
               ref={variationRef}
-              variationData={apiData.variations}
-              // variationData={[]}
+              // variationData={apiData.variations}
+              variationData={[]}
             />
           ) : (
             <ProductUploadSingle previewData={apiData} control={control} />

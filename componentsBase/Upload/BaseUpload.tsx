@@ -10,7 +10,7 @@ type Props = {
   isMultiple?: boolean;
   label?: string;
   type?: "button" | "drop";
-  previewFiles?: string | string[] | undefined;
+  previewFiles?: string[] | undefined;
 };
 
 export default function BaseUpload({
@@ -21,7 +21,6 @@ export default function BaseUpload({
   type = "button",
   previewFiles = undefined,
 }: Props) {
-  //   console.log("prev", previews);
   return (
     <Controller
       control={control}

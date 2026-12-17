@@ -217,13 +217,15 @@ const ProductUploadByVariation = ({
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => {}, [variationId]);
+
+  const handleReset = () => {
     setSelectedColors([]);
     setSelectedSizes([]);
     setSelectedWeights([]);
     setSelectedPieces([]);
     setVariations([]);
-  }, [variationId]);
+  };
 
   const addSize = (sizeId: number) => {
     if (selectedSizes.includes(sizeId)) return;
@@ -395,6 +397,7 @@ const ProductUploadByVariation = ({
 
     return {
       variations: data,
+      resetVariation: handleReset,
     };
   });
 

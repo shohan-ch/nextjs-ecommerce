@@ -129,7 +129,7 @@ const UploadByDrop = ({
         </Typography>
       )}
 
-      {previewFiles ? (
+      {Array.isArray(previewFiles) ? (
         <>
           <UploadByDropEdit field={field} previewFiles={previewFiles} />
         </>
