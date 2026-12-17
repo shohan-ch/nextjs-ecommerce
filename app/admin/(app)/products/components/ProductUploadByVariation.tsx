@@ -30,7 +30,7 @@ type Props = {
 export type Variation = {
   sizeId?: number;
   weightId?: number;
-  piecesId?: number;
+  pieceId?: number;
   quantity?: number;
   price?: number;
   colorId?: number;
@@ -58,7 +58,7 @@ const getVariationsForSelection = (
       ? selectedColors.map((color) => color.id)
       : [undefined];
   const weightIds = selectedWeights.length > 0 ? selectedWeights : [undefined];
-  const piecesIds = selectedPieces.length > 0 ? selectedPieces : [undefined];
+  const pieceIds = selectedPieces.length > 0 ? selectedPieces : [undefined];
 
   if (
     selectedSizes.length === 0 &&
@@ -73,19 +73,19 @@ const getVariationsForSelection = (
     sizeId?: number,
     colorId?: number,
     weightId?: number,
-    piecesId?: number,
+    pieceId?: number,
   ) =>
     previous.find(
       (variation) =>
         variation.sizeId === sizeId &&
         variation.colorId === colorId &&
         variation.weightId === weightId &&
-        variation.piecesId === piecesId,
+        variation.pieceId === pieceId,
     ) ?? {
       sizeId,
       colorId,
       weightId,
-      piecesId,
+      pieceId,
       quantity: 0,
       price: 0,
       images: [],
@@ -95,8 +95,8 @@ const getVariationsForSelection = (
   return colorIds.flatMap((colorId) =>
     sizeIds.flatMap((sizeId) =>
       weightIds.flatMap((weightId) =>
-        piecesIds.map((piecesId) =>
-          getVariation(sizeId, colorId, weightId, piecesId),
+        pieceIds.map((pieceId) =>
+          getVariation(sizeId, colorId, weightId, pieceId),
         ),
       ),
     ),
@@ -172,11 +172,11 @@ const ProductUploadByVariation = ({
 
   useEffect(() => {
     // Size
-    if (variationId == 1) {
+    if (variationId === 1) {
       setSelectedSizes(variationData.flatMap((v: any) => v.sizeId));
     }
     // Color
-    if (variationId == 2) {
+    if (variationId === 2) {
       setSelectedColors(
         variationData.flatMap((v: any) => ({
           id: v.colorId,
@@ -184,7 +184,7 @@ const ProductUploadByVariation = ({
       );
     }
     // Size & Color
-    if (variationId == 3) {
+    if (variationId === 3) {
       let result: Variation[] = [];
       let sizes = variationData[0].sizes?.flatMap((f) => f.sizeId);
       setSelectedSizes(sizes ?? []);
@@ -208,6 +208,13 @@ const ProductUploadByVariation = ({
 
         setVariations(result);
       });
+    }
+
+    if (variationId === 4) {
+      setSelectedWeights(variationData.flatMap((v: any) => v.weightId));
+    }
+    if (variationId === 5) {
+      setSelectedPieces(variationData.flatMap((v: any) => v.pieceId));
     }
   }, []);
 
@@ -270,10 +277,10 @@ const ProductUploadByVariation = ({
     );
   };
 
-  const addPieces = (piecesId: number) => {
-    if (selectedPieces.includes(piecesId)) return;
+  const addPieces = (pieceId: number) => {
+    if (selectedPieces.includes(pieceId)) return;
 
-    const nextPieces = [...selectedPieces, piecesId];
+    const nextPieces = [...selectedPieces, pieceId];
     setSelectedPieces(nextPieces);
     setVariations((previous) =>
       getVariationsForSelection(
@@ -485,7 +492,7 @@ const ProductUploadByVariation = ({
               <TableBody>
                 {variations.map((row, index) => (
                   <TableRow
-                    key={`${row.colorId ?? "color"}-${row.sizeId ?? "size"}-${row.weightId ?? "weight"}-${row.piecesId ?? "pieces"}`}
+                    key={`${row.colorId ?? "color"}-${row.sizeId ?? "size"}-${row.weightId ?? "weight"}-${row.pieceId ?? "pieces"}`}
                     sx={{
                       "&:last-child td, &:last-child th": { border: 0 },
                       "& .MuiTableCell-root": {
@@ -514,12 +521,9 @@ const ProductUploadByVariation = ({
                       </TableCell>
                     )}
 
-                    {row.piecesId && (
+                    {row.pieceId && (
                       <TableCell component="th" scope="row">
-                        {
-                          pieces.find((piece) => piece.id === row.piecesId)
-                            ?.name
-                        }
+                        {pieces.find((piece) => piece.id === row.pieceId)?.name}
                       </TableCell>
                     )}
 

@@ -36,7 +36,7 @@ type Props = {
 let apiData = {
   name: "Product 1",
   description: "Product description",
-  variationId: 3,
+  variationId: 5,
   price: 12,
   quantity: 100,
   // images: [
@@ -48,69 +48,73 @@ let apiData = {
   // ],
   // videos: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
   variations: [
-    {
-      colorId: 1,
-      images: [
-        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-      ],
-      videos: [
-        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-      ],
-      sizes: [
-        {
-          sizeId: 1,
-          price: 99,
-          quantity: 999,
-        },
-        {
-          sizeId: 2,
-          price: 11,
-          quantity: 110,
-        },
-      ],
-    },
-    {
-      colorId: 3,
-      images: [
-        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-      ],
-      videos: [
-        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-      ],
-      sizes: [
-        {
-          sizeId: 1,
-          price: 1,
-          quantity: 10,
-        },
-      ],
-    },
-
     // {
-    //   // sizeId: 1,
     //   colorId: 1,
-    //   quantity: 100,
-    //   price: 5000,
     //   images: [
     //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
     //   ],
     //   videos: [
     //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    //   sizes: [
+    //     {
+    //       sizeId: 1,
+    //       price: 99,
+    //       quantity: 999,
+    //     },
+    //     {
+    //       sizeId: 2,
+    //       price: 11,
+    //       quantity: 110,
+    //     },
+    //   ],
+    // },
+    // {
+    //   colorId: 3,
+    //   images: [
+    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    //   videos: [
+    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    //   sizes: [
+    //     {
+    //       sizeId: 1,
+    //       price: 1,
+    //       quantity: 10,
+    //     },
     //   ],
     // },
 
-    // {
-    //   // sizeId: 2,
-    //   colorId: 2,
-    //   quantity: 80,
-    //   price: 400,
-    //   images: [
-    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-    //   ],
-    //   videos: [
-    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-    //   ],
-    // },
+    {
+      // sizeId: 1,
+      // colorId: 1,
+      // weightId: 1,
+      pieceId: 1,
+      quantity: 100,
+      price: 5000,
+      images: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+      videos: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+    },
+
+    {
+      // sizeId: 2,
+      // colorId: 2,
+      // weightId: 2,
+      pieceId: 2,
+      quantity: 80,
+      price: 400,
+      images: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+      videos: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+    },
   ],
 };
 
