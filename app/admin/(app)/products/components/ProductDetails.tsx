@@ -118,10 +118,30 @@ let apiData = {
   ],
 };
 
+const subCategoriesApiData = [
+  {
+    id: 1,
+    name: "Loofer",
+    categoryId: 1,
+  },
+  {
+    id: 2,
+    name: "Sandal",
+    categoryId: 1,
+  },
+  {
+    id: 3,
+    name: "Shirt",
+    categoryId: 2,
+  },
+];
+
 const ProductFormSchema = (data?: any, variationId: number | null = null) =>
   z.object({
     name: z.string("Name is required").trim().nonempty(),
     description: z.string("Description is required").trim().nonempty(),
+    categoryId: z.number("Category is required").optional(),
+    subCategoryId: z.number("Sub Category is required").optional(),
     images:
       !variationId && !data.images
         ? z.array(z.file(), "Image is required")
@@ -150,6 +170,8 @@ const ProductDetails = ({ data }: Props) => {
   const confirmService = useConfirmService();
   const [createApi] = useCreateProductMutation();
   const [updateApi] = useUpdateProductMutation();
+
+  const [subCategories, setSubCategories] = useState(subCategoriesApiData);
   const modal = useModalService();
   const {
     control,
@@ -157,13 +179,15 @@ const ProductDetails = ({ data }: Props) => {
     setError,
     setValues,
     reset,
+    getValues,
+    watch,
     formState: { errors },
   } = useForm<ProductFormType>({
     mode: "onChange",
     resolver: zodResolver(ProductFormSchema(apiData, variationId)),
   });
   useEffect(() => {
-    if (true) {
+    if (false) {
       setVariationId(apiData.variationId);
       setValues({
         name: apiData.name,
@@ -174,12 +198,30 @@ const ProductDetails = ({ data }: Props) => {
     }
   }, []);
 
+  useEffect(() => {
+    let categoryId = watch("categoryId");
+    setSubCategories(
+      subCategoriesApiData.filter((f) => f.categoryId == categoryId),
+    );
+  }, [watch("categoryId")]);
+
   const variations = [
     { id: 1, name: "Size" },
     { id: 2, name: "Color" },
     { id: 3, name: "Size & Color" },
     { id: 4, name: "Weight" },
     { id: 5, name: "Pieces" },
+  ];
+
+  const categories = [
+    {
+      id: 1,
+      name: "Shoes",
+    },
+    {
+      id: 2,
+      name: "Shirt",
+    },
   ];
 
   const onSubmit = async (formData: ProductFormType) => {
@@ -240,14 +282,14 @@ const ProductDetails = ({ data }: Props) => {
     });
   };
 
-  console.log(errors, "form error");
+  // console.log(errors, "form error");
   return (
     <>
       <Box sx={styles.container}>
         {/* Scrollable content */}
         <Box sx={styles.content}>
           <Grid container spacing={2}>
-            <Grid size={9}>
+            <Grid size={8}>
               <BaseInputController
                 placeHolder="Name"
                 label="Name *"
@@ -255,8 +297,38 @@ const ProductDetails = ({ data }: Props) => {
                 name="name"
               />
             </Grid>
+            <Grid size={2}>
+              <BaseInputController
+                placeHolder="Category"
+                label="Category"
+                control={control}
+                name="categoryId"
+                type="select"
+                items={categories}
+              />
+            </Grid>
+            <Grid size={2}>
+              <BaseInputController
+                placeHolder="Sub Category"
+                label="Sub Category"
+                control={control}
+                name="subCategoryId"
+                type="select"
+                items={subCategories}
+              />
+            </Grid>
 
-            <Grid size={3}>
+            <Grid size={10}>
+              <BaseInputController
+                placeHolder="Product Description..."
+                label="Description *"
+                control={control}
+                name="description"
+                type="textArea"
+                textAreaRows={6}
+              />
+            </Grid>
+            <Grid size={2}>
               <label htmlFor="variationId" style={styles.label}>
                 Variation
               </label>
@@ -300,17 +372,6 @@ const ProductDetails = ({ data }: Props) => {
                   </MenuItem>
                 ))}
               </TextField>
-            </Grid>
-
-            <Grid size={12}>
-              <BaseInputController
-                placeHolder="Product Description..."
-                label="Description *"
-                control={control}
-                name="description"
-                type="textArea"
-                textAreaRows={6}
-              />
             </Grid>
           </Grid>
 

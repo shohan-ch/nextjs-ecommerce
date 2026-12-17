@@ -217,8 +217,6 @@ const ProductUploadByVariation = ({
     }
   }, []);
 
-  useEffect(() => {}, [variationId]);
-
   const handleReset = () => {
     setSelectedColors([]);
     setSelectedSizes([]);
@@ -401,7 +399,7 @@ const ProductUploadByVariation = ({
     };
   });
 
-  console.log(selectedSizes, "Sizes");
+  // console.log(selectedSizes, "Sizes");
   // console.log(selectedColors, "Colors");
   console.log(variations, "variation");
 
