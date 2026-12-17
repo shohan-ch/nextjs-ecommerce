@@ -24,23 +24,25 @@ type Props = {
   variationId: number;
   control: Control<ProductFormType>;
   ref: any;
+  variationData?: Variation[];
 };
 
 export type Variation = {
   sizeId?: number;
   weightId?: number;
   piecesId?: number;
-  quantity: number;
-  price: number;
+  quantity?: number;
+  price?: number;
   colorId?: number;
   images?: any[];
   videos?: any[];
+  sizes?: any[];
 };
 
 export type SelectedColor = {
   id: number;
-  images: any[];
-  videos: any[];
+  images?: any[];
+  videos?: any[];
 };
 
 const getVariationsForSelection = (
@@ -101,14 +103,19 @@ const getVariationsForSelection = (
   );
 };
 
-const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
+const ProductUploadByVariation = ({
+  variationData = [],
+  variationId,
+  control,
+  ref,
+}: Props) => {
   const [selectedValue, setSelectedValue] = useState<number>();
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
   const [selectedWeights, setSelectedWeights] = useState<number[]>([]);
   const [selectedPieces, setSelectedPieces] = useState<number[]>([]);
   // const [selectedColors, setSelectedColors] = useState<number[]>([]);
   const [selectedColors, setSelectedColors] = useState<SelectedColor[]>([]);
-  const [variations, setVariations] = useState<Variation[]>([]);
+  const [variations, setVariations] = useState<Variation[]>(variationData);
   const sizes = [
     {
       id: 1,
@@ -122,15 +129,15 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
 
   const colors = [
     {
-      id: 11,
+      id: 1,
       name: "Red",
     },
     {
-      id: 222,
+      id: 2,
       name: "Black",
     },
     {
-      id: 40,
+      id: 3,
       name: "Green",
     },
   ];
@@ -162,6 +169,55 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
       name: "Three",
     },
   ];
+
+  useEffect(() => {
+    // Size
+    if (variationId == 1) {
+      setSelectedSizes(variationData.flatMap((v: any) => v.sizeId));
+    }
+    // Color
+    if (variationId == 2) {
+      setSelectedColors(
+        variationData.flatMap((v: any) => ({
+          id: v.colorId,
+        })),
+      );
+    }
+    // Size & Color
+    if (variationId == 3) {
+      let result: Variation[] = [];
+      let sizes = variationData[0].sizes?.flatMap((f) => f.sizeId);
+      setSelectedSizes(sizes ?? []);
+      setSelectedColors(
+        variationData.flatMap((v: any) => ({
+          id: v.colorId,
+          images: v.images,
+          videos: v.videos,
+        })),
+      );
+
+      variationData.forEach((v) => {
+        v.sizes?.forEach((s) => {
+          result.push({
+            colorId: v.colorId,
+            sizeId: s.sizeId,
+            quantity: s.quantity,
+            price: s.price,
+          });
+        });
+
+        setVariations(result);
+      });
+    }
+  }, []);
+
+  // useEffect(() => {
+  //   setSelectedColors([]);
+  //   setSelectedSizes([]);
+  //   setSelectedWeights([]);
+  //   setSelectedPieces([]);
+  //   setVariations([]);
+  // }, [variationId]);
 
   const addSize = (sizeId: number) => {
     if (selectedSizes.includes(sizeId)) return;
@@ -281,14 +337,6 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
     </Box>
   );
 
-  useEffect(() => {
-    setSelectedColors([]);
-    setSelectedSizes([]);
-    setSelectedWeights([]);
-    setSelectedPieces([]);
-    setVariations([]);
-  }, [variationId]);
-
   const handleDeleteVariation = (index: number) => {
     const updatedVariations = variations.filter((_, i) => i !== index);
     setVariations(updatedVariations);
@@ -345,7 +393,7 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
   });
 
   console.log(selectedSizes, "Sizes");
-  console.log(selectedColors, "Colors");
+  // console.log(selectedColors, "Colors");
   console.log(variations, "variation");
 
   return (
@@ -445,19 +493,19 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
                       },
                     }}
                   >
-                    {selectedSizes.length > 0 && (
+                    {row.sizeId && (
                       <TableCell component="th" scope="row">
                         {sizes.find((s) => s.id === row.sizeId)?.name}
                       </TableCell>
                     )}
 
-                    {selectedColors.length > 0 && (
+                    {row.colorId && (
                       <TableCell component="th" scope="row">
                         {colors.find((s) => s.id === row.colorId)?.name}
                       </TableCell>
                     )}
 
-                    {selectedWeights.length > 0 && (
+                    {row.weightId && (
                       <TableCell component="th" scope="row">
                         {
                           weights.find((weight) => weight.id === row.weightId)
@@ -466,7 +514,7 @@ const ProductUploadByVariation = ({ variationId, control, ref }: Props) => {
                       </TableCell>
                     )}
 
-                    {selectedPieces.length > 0 && (
+                    {row.piecesId && (
                       <TableCell component="th" scope="row">
                         {
                           pieces.find((piece) => piece.id === row.piecesId)

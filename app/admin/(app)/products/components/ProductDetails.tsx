@@ -1,7 +1,6 @@
 "use client";
 
 import BaseInputController from "@/componentsBase/form/BaseInputController";
-import BaseUpload from "@/componentsBase/Upload/BaseUpload";
 import { useConfirmService } from "@/providers/ConfirmProvider";
 import { useModalService } from "@/providers/ModalProvider";
 import { useSnackBar } from "@/providers/SnackbarProvider";
@@ -11,24 +10,24 @@ import {
   type IProduct,
 } from "@/store/api/admin/productApi";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CloseOutlined } from "@mui/icons-material";
 import {
   Box,
   Button,
-  FormLabel,
   Grid,
   IconButton,
   InputAdornment,
   MenuItem,
   Stack,
   TextField,
+  type SxProps,
+  type Theme,
 } from "@mui/material";
 import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import ProductImagePreview from "./ProductImagePreview";
-import ProductUploadSingle from "./ProductUploadSingle";
 import ProductUploadByVariation from "./ProductUploadByVariation";
-import { Api, CloseOutlined } from "@mui/icons-material";
+import ProductUploadSingle from "./ProductUploadSingle";
 
 type Props = {
   data?: IProduct;
@@ -37,59 +36,82 @@ type Props = {
 let apiData = {
   name: "Product 1",
   description: "Product description",
-  variationId: null,
+  variationId: 3,
   price: 12,
   quantity: 100,
-  images: [
-    "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-    "http://localhost:5000//uploads/images/categories/1797311716104.png",
-    "http://localhost:5000//uploads/images/categories/1797311675799.jpeg",
-    "http://localhost:5000//uploads/images/categories/1797311687381.jpeg",
-    "http://localhost:5000//uploads/images/categories/1797311649192.jpeg",
-  ],
-  videos: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
-  // variations: [
-  //   {
-  //     colorId: 1,
-  //     images: [
-  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-  //     ],
-  //     videos: [
-  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-  //     ],
-  //     sizes: [
-  //       {
-  //         sizeId: 1,
-  //         price: 99,
-  //         quantity: 999,
-  //       },
-  //     ],
-  //   },
-
-  //   {
-  //     sizeId: 1,
-  //     quantity: 100,
-  //     price: 5000,
-  //     images: [
-  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-  //     ],
-  //     videos: [
-  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-  //     ],
-  //   },
-
-  //   {
-  //     sizeId: 2,
-  //     quantity: 80,
-  //     price: 400,
-  //     images: [
-  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-  //     ],
-  //     videos: [
-  //       "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-  //     ],
-  //   },
+  // images: [
+  //   "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+  //   "http://localhost:5000//uploads/images/categories/1797311716104.png",
+  //   "http://localhost:5000//uploads/images/categories/1797311675799.jpeg",
+  //   "http://localhost:5000//uploads/images/categories/1797311687381.jpeg",
+  //   "http://localhost:5000//uploads/images/categories/1797311649192.jpeg",
   // ],
+  // videos: ["http://localhost:5000//uploads/images/banners/1795362301611.jpeg"],
+  variations: [
+    {
+      colorId: 1,
+      images: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+      videos: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+      sizes: [
+        {
+          sizeId: 1,
+          price: 99,
+          quantity: 999,
+        },
+        {
+          sizeId: 2,
+          price: 11,
+          quantity: 110,
+        },
+      ],
+    },
+    {
+      colorId: 3,
+      images: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+      videos: [
+        "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+      ],
+      sizes: [
+        {
+          sizeId: 1,
+          price: 1,
+          quantity: 10,
+        },
+      ],
+    },
+
+    // {
+    //   // sizeId: 1,
+    //   colorId: 1,
+    //   quantity: 100,
+    //   price: 5000,
+    //   images: [
+    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    //   videos: [
+    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    // },
+
+    // {
+    //   // sizeId: 2,
+    //   colorId: 2,
+    //   quantity: 80,
+    //   price: 400,
+    //   images: [
+    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    //   videos: [
+    //     "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
+    //   ],
+    // },
+  ],
 };
 
 const ProductFormSchema = (data?: any, variationId: number | null = null) =>
@@ -145,14 +167,21 @@ const ProductDetails = ({ data }: Props) => {
     }
   }, []);
 
+  const variations = [
+    { id: 1, name: "Size" },
+    { id: 2, name: "Color" },
+    { id: 3, name: "Size & Color" },
+    { id: 4, name: "Weight" },
+    { id: 5, name: "Pieces" },
+  ];
+
   const onSubmit = async (formData: ProductFormType) => {
     let data: any = { ...formData, variationId };
-    console.log(data, "data");
     if (variationId) {
       let variationsData = variationRef.current?.variations;
       data = { ...data, variations: variationsData };
     }
-
+    console.log(data, "data");
     confirmService.open({
       title: "Are you sure?",
       onOk: async () => {
@@ -193,14 +222,6 @@ const ProductDetails = ({ data }: Props) => {
     });
   };
 
-  const variations = [
-    { id: 1, name: "Size" },
-    { id: 2, name: "Color" },
-    { id: 3, name: "Size & Color" },
-    { id: 4, name: "Weight" },
-    { id: 5, name: "Pieces" },
-  ];
-
   const handleResetForm = () => {
     reset({
       name: "",
@@ -215,24 +236,9 @@ const ProductDetails = ({ data }: Props) => {
   console.log(errors, "form error");
   return (
     <>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          height: "100%",
-          maxHeight: "75vh",
-          overflow: "hidden",
-        }}
-      >
+      <Box sx={styles.container}>
         {/* Scrollable content */}
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: "auto",
-            p: 2,
-          }}
-        >
+        <Box sx={styles.content}>
           <Grid container spacing={2}>
             <Grid size={9}>
               <BaseInputController
@@ -263,7 +269,7 @@ const ProductDetails = ({ data }: Props) => {
                   select: {
                     IconComponent: variationId ? () => null : undefined,
                     endAdornment: variationId && (
-                      <InputAdornment position="end" sx={{ mr: "-8px" }}>
+                      <InputAdornment position="end" sx={styles.inputAdornment}>
                         <IconButton
                           size="small"
                           edge="end"
@@ -271,7 +277,7 @@ const ProductDetails = ({ data }: Props) => {
                             e.stopPropagation();
                             setVariationId(null);
                           }}
-                          sx={{ mr: "-20px !important" }}
+                          sx={styles.clearButton}
                         >
                           <CloseOutlined fontSize="small" />
                         </IconButton>
@@ -305,6 +311,8 @@ const ProductDetails = ({ data }: Props) => {
               variationId={variationId}
               control={control}
               ref={variationRef}
+              variationData={apiData.variations}
+              // variationData={[]}
             />
           ) : (
             <ProductUploadSingle previewData={apiData} control={control} />
@@ -314,18 +322,7 @@ const ProductDetails = ({ data }: Props) => {
         </Box>
 
         {/* Fixed footer */}
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{
-            p: 2,
-            flexShrink: 0,
-            borderTop: 1,
-            borderColor: "divider",
-            bgcolor: "background.paper",
-            justifyContent: "flex-end",
-          }}
-        >
+        <Stack direction="row" spacing={2} sx={styles.footer}>
           <Button variant="outlined" onClick={modal.close}>
             Cancel
           </Button>
@@ -343,9 +340,37 @@ export default React.memo(ProductDetails);
 
 type Styles = {
   label: React.CSSProperties;
+  container: SxProps<Theme>;
+  content: SxProps<Theme>;
+  inputAdornment: SxProps<Theme>;
+  clearButton: SxProps<Theme>;
+  footer: SxProps<Theme>;
 };
 
 const styles: Styles = {
+  container: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    maxHeight: "75vh",
+    overflow: "hidden",
+  },
+  content: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto",
+    p: 2,
+  },
+  inputAdornment: { mr: "-8px" },
+  clearButton: { mr: "-20px !important" },
+  footer: {
+    p: 2,
+    flexShrink: 0,
+    borderTop: 1,
+    borderColor: "divider",
+    bgcolor: "background.paper",
+    justifyContent: "flex-end",
+  },
   label: {
     color: "black",
     fontWeight: "bold",
