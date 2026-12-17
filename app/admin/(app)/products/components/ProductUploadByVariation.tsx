@@ -106,7 +106,6 @@ const getVariationsForSelection = (
 const ProductUploadByVariation = ({
   variationData = [],
   variationId,
-  control,
   ref,
 }: Props) => {
   const [selectedValue, setSelectedValue] = useState<number>();
@@ -218,13 +217,13 @@ const ProductUploadByVariation = ({
     }
   }, []);
 
-  // useEffect(() => {
-  //   setSelectedColors([]);
-  //   setSelectedSizes([]);
-  //   setSelectedWeights([]);
-  //   setSelectedPieces([]);
-  //   setVariations([]);
-  // }, [variationId]);
+  useEffect(() => {
+    setSelectedColors([]);
+    setSelectedSizes([]);
+    setSelectedWeights([]);
+    setSelectedPieces([]);
+    setVariations([]);
+  }, [variationId]);
 
   const addSize = (sizeId: number) => {
     if (selectedSizes.includes(sizeId)) return;
@@ -565,11 +564,7 @@ const ProductUploadByVariation = ({
                           setState={setVariations}
                           index={index}
                           field="images"
-                          data={[
-                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                          ]}
+                          data={row.images}
                         />
                       </TableCell>
                     )}
@@ -580,11 +575,7 @@ const ProductUploadByVariation = ({
                           setState={setVariations}
                           index={index}
                           field="videos"
-                          // data={[
-                          //   "http://localhost:5000//uploads/images/banners/1795362301611.mp4",
-                          //   "http://localhost:5000//uploads/images/banners/1795362301611.mp4",
-                          //   "http://localhost:5000//uploads/images/banners/1795362301611.mp4",
-                          // ]}
+                          data={row.videos}
                         />
                       </TableCell>
                     )}
@@ -658,11 +649,7 @@ const ProductUploadByVariation = ({
                           setState={setSelectedColors}
                           index={index}
                           field="images"
-                          data={[
-                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                            "http://localhost:5000//uploads/images/banners/1795362301611.jpeg",
-                          ]}
+                          data={row.images}
                         />
                       </TableCell>
                       <TableCell>
@@ -670,6 +657,7 @@ const ProductUploadByVariation = ({
                           setState={setSelectedColors}
                           index={index}
                           field="videos"
+                          data={row.images}
                         />
                       </TableCell>
                       {/* <TableCell>
