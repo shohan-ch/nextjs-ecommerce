@@ -28,6 +28,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import ProductUploadByVariation from "./ProductUploadByVariation";
 import ProductUploadSingle from "./ProductUploadSingle";
+import { useGetCategoriesQuery } from "@/store/api/admin/categoryApi";
 
 type Props = {
   data?: IProduct;
@@ -171,6 +172,8 @@ const ProductDetails = ({ data }: Props) => {
   const [createApi] = useCreateProductMutation();
   const [updateApi] = useUpdateProductMutation();
 
+  const { data: categories } = useGetCategoriesQuery();
+
   const [subCategories, setSubCategories] = useState(subCategoriesApiData);
   const modal = useModalService();
   const {
@@ -211,17 +214,6 @@ const ProductDetails = ({ data }: Props) => {
     { id: 3, name: "Size & Color" },
     { id: 4, name: "Weight" },
     { id: 5, name: "Pieces" },
-  ];
-
-  const categories = [
-    {
-      id: 1,
-      name: "Shoes",
-    },
-    {
-      id: 2,
-      name: "Shirt",
-    },
   ];
 
   const onSubmit = async (formData: ProductFormType) => {
@@ -281,6 +273,8 @@ const ProductDetails = ({ data }: Props) => {
       videos: [],
     });
   };
+
+  // console.log(categories, "cat data");
 
   // console.log(errors, "form error");
   return (

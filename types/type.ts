@@ -14,3 +14,25 @@ export interface ISize {
   createdAt?: string;
   updatedAt?: string;
 }
+export interface ICategory {
+  id: number;
+  name: string;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+export interface ISubCategory {
+  id: number;
+  categoryId: number;
+  name: string;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+export interface IVariation {
+  id: number;
+  name: string;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
