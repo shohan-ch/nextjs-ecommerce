@@ -1,5 +1,6 @@
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { adminApi } from "./baseAdminApi";
+import { number } from "zod";
 
 export interface ICategory {
   id: number;
@@ -43,9 +44,10 @@ const categoryApi = adminApi.injectEndpoints({
 
     updateCategory: build.mutation<void, Partial<ICategory>>({
       query: (data) => {
+        console.log(data, "valt");
         const formData = new FormData();
         Object.entries(data).forEach(([key, value]) => {
-          if (value) formData.append(key, value);
+          if (value != undefined) formData.append(key, value);
         });
         return {
           url: "/categories/" + data.id,

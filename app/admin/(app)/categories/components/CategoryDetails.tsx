@@ -24,7 +24,7 @@ type Props = {
 const CategoryFormSchema = (file: string | null) =>
   z.object({
     name: z.string("Name is required").trim().nonempty(),
-    status: z.string("Status is required"),
+    status: z.number("Status is required"),
     image: file ? z.file().optional() : z.file("Image is required").min(1),
   });
 
@@ -61,6 +61,7 @@ const CategoryDetails = ({ data }: Props) => {
       onOk: async () => {
         try {
           if (data) {
+            console.log(formData, "fdata");
             await updateApi({ ...formData, id: data.id }).unwrap();
           } else {
             console.log("form data ====", formData);
@@ -118,8 +119,8 @@ const CategoryDetails = ({ data }: Props) => {
             name="status"
             type="select"
             items={[
-              { name: "Active", value: "1" },
-              { name: "Inactive", value: "0" },
+              { name: "Active", value: 1 },
+              { name: "Inactive", value: 0 },
             ]}
             checkedItem={"1"}
           />
