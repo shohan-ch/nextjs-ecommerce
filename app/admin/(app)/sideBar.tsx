@@ -84,6 +84,10 @@ const SideBar = ({ open, handleToggle, drawerWidth, isSmallScreen }: Props) => {
               link: "/admin/categories",
             },
             {
+              label: "Sub Categories",
+              link: "/admin/sub-categories",
+            },
+            {
               label: "Color",
               link: "/admin/colors",
             },

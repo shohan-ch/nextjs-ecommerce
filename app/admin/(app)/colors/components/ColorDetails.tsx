@@ -1,4 +1,5 @@
 import BaseInputController from "@/componentsBase/form/BaseInputController";
+import { useConfirmService } from "@/providers/ConfirmProvider";
 import { useModalService } from "@/providers/ModalProvider";
 import { useSnackBar } from "@/providers/SnackbarProvider";
 import {
@@ -6,10 +7,10 @@ import {
   useUpdateColorMutation,
 } from "@/store/api/admin/colorApi";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Divider, Stack } from "@mui/material";
-import React, { Ref, useEffect } from "react";
+import { Box, Button, Stack } from "@mui/material";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { infer, z } from "zod";
+import { z } from "zod";
 
 type Props = {
   data?: any;
@@ -23,8 +24,14 @@ const ColorForm = z.object({
 
 type ColorFormType = z.infer<typeof ColorForm>;
 
+type ValidationError = {
+  property: keyof ColorFormType;
+  constraints?: Record<string, string>;
+};
 const ColorDetails = ({ data }: Props) => {
   const snackbar = useSnackBar();
+  const confirmService = useConfirmService();
+
   const [createApi, result] = useCreateColorMutation();
   const [updateApi, updateResult] = useUpdateColorMutation();
   let modal = useModalService();
@@ -43,29 +50,48 @@ const ColorDetails = ({ data }: Props) => {
     }
   }, []);
   const onSubmit = async (formData: ColorFormType) => {
-    // console.log(formData);
-    try {
-      if (data) {
-        let update = await updateApi({ ...formData, id: data.id }).unwrap();
-      } else {
-        let create = await createApi(formData).unwrap();
-      }
-      snackbar?.open({
-        type: "success",
-        message: (data ? "Updated" : "Create") + " Successfully",
-      });
-      modal.close();
-    } catch (error: any) {
-      if (error) {
-        console.log(error, "er");
-        error?.data?.errors.forEach((e: any) => {
-          let errMsg: any = Object.values(e?.constraints)[0];
-          setError(e.property, {
-            message: errMsg,
+    confirmService.open({
+      title: "Are you sure?",
+      onOk: async () => {
+        try {
+          if (data) {
+            await updateApi({ ...formData, id: data.id }).unwrap();
+          } else {
+            console.log("form data ====", formData);
+
+            await createApi({ ...formData }).unwrap();
+          }
+          snackbar?.open({
+            type: "success",
+            message: (data ? "Updated" : "Create") + " Successfully",
           });
-        });
-      }
-    }
+          modal.close();
+          confirmService.close();
+        } catch (error) {
+          if (error) {
+            const validationErrors = (
+              error as { data?: { errors?: ValidationError[] } }
+            )?.data?.errors;
+            if (validationErrors) {
+              validationErrors.forEach(({ property, constraints }) => {
+                Object.values(constraints!).forEach((message) =>
+                  setError(property, {
+                    message,
+                  }),
+                );
+              });
+            } else {
+              console.log(error);
+              snackbar?.open({
+                type: "error",
+                message: "Failed to save Color!",
+              });
+            }
+          }
+          confirmService.close();
+        }
+      },
+    });
   };
 
   console.log("color child");

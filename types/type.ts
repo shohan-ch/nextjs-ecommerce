@@ -28,6 +28,10 @@ export interface ISubCategory {
   status?: number;
   createdAt?: string;
   updatedAt?: string;
+  category?: {
+    id: number;
+    name: string;
+  };
 }
 export interface IVariation {
   id: number;

@@ -4,7 +4,7 @@ import { adminApi } from "./baseAdminApi";
 export interface ICategory {
   id: number;
   name: string;
-  status: string;
+  status: number;
   image?: any;
   createdAt?: string;
   updatedAt?: string;
