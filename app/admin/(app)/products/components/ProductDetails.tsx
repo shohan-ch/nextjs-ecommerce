@@ -23,12 +23,13 @@ import {
   type SxProps,
   type Theme,
 } from "@mui/material";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import ProductUploadByVariation from "./ProductUploadByVariation";
 import ProductUploadSingle from "./ProductUploadSingle";
 import { useGetCategoriesQuery } from "@/store/api/admin/categoryApi";
+import { useGetSubCategoriesQuery } from "@/store/api/admin/SubCategoryApi";
 
 type Props = {
   data?: IProduct;
@@ -119,24 +120,6 @@ let apiData = {
   ],
 };
 
-const subCategoriesApiData = [
-  {
-    id: 1,
-    name: "Loofer",
-    categoryId: 1,
-  },
-  {
-    id: 2,
-    name: "Sandal",
-    categoryId: 1,
-  },
-  {
-    id: 3,
-    name: "Shirt",
-    categoryId: 2,
-  },
-];
-
 const ProductFormSchema = (data?: any, variationId: number | null = null) =>
   z.object({
     name: z.string("Name is required").trim().nonempty(),
@@ -171,11 +154,10 @@ const ProductDetails = ({ data }: Props) => {
   const confirmService = useConfirmService();
   const [createApi] = useCreateProductMutation();
   const [updateApi] = useUpdateProductMutation();
-
   const { data: categories } = useGetCategoriesQuery();
-
-  const [subCategories, setSubCategories] = useState(subCategoriesApiData);
+  const { data: subCategoriesData = [] } = useGetSubCategoriesQuery();
   const modal = useModalService();
+
   const {
     control,
     handleSubmit,
@@ -201,12 +183,12 @@ const ProductDetails = ({ data }: Props) => {
     }
   }, []);
 
-  useEffect(() => {
-    let categoryId = watch("categoryId");
-    setSubCategories(
-      subCategoriesApiData.filter((f) => f.categoryId == categoryId),
+  const categoryId = watch("categoryId");
+  const subCategories = useMemo(() => {
+    return subCategoriesData.filter((f) =>
+      categoryId ? f.categoryId == categoryId : true,
     );
-  }, [watch("categoryId")]);
+  }, [subCategoriesData, categoryId]);
 
   const variations = [
     { id: 1, name: "Size" },
