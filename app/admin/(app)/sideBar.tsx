@@ -95,6 +95,10 @@ const SideBar = ({ open, handleToggle, drawerWidth, isSmallScreen }: Props) => {
               label: "Size",
               link: "/admin/sizes",
             },
+            {
+              label: "Variation",
+              link: "/admin/variations",
+            },
           ],
         },
         {

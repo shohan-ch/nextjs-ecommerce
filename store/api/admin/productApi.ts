@@ -1,7 +1,7 @@
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { adminApi } from "./baseAdminApi";
 import { ICategory } from "./categoryApi";
-import { ISubCategory, IVariation } from "@/types/type";
+import { ISubCategory } from "@/types/type";
 
 export interface IProduct {
   id: number;
@@ -43,11 +43,6 @@ const productApi = adminApi
 
       getSubCategories: build.query<ISubCategory[], void>({
         query: () => "/sub-categories",
-        providesTags: ["Product"],
-      }),
-
-      getVariations: build.query<IVariation[], void>({
-        query: () => "/variations",
         providesTags: ["Product"],
       }),
 
@@ -104,7 +99,6 @@ export const {
   useGetProductsQuery,
   useGetCategoriesQuery,
   useGetSubCategoriesQuery,
-  useGetVariationsQuery,
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
