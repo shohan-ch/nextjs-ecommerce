@@ -27,6 +27,7 @@ import {
 } from "@/store/api/admin/variationApi";
 import { IVariation } from "@/types/type";
 import VariationDetails from "./VariationDetails";
+import { format } from "date-fns";
 
 const VariationIndex = () => {
   const { data, isFetching } = useGetVariationsQuery();
@@ -74,6 +75,20 @@ const VariationIndex = () => {
   const columns = useMemo<GridColDef<IVariation>[]>(
     () => [
       {
+        field: "id",
+        headerName: "ID",
+        width: 70,
+
+        renderCell: ({ value }) => (
+          <Typography
+            component={"span"}
+            sx={{ fontWeight: "600", color: "primary.main", fontSize: "14px " }}
+          >
+            {value}
+          </Typography>
+        ),
+      },
+      {
         field: "name",
         headerName: "Name",
         flex: 1,
@@ -81,9 +96,11 @@ const VariationIndex = () => {
       },
       {
         field: "createdAt",
-        headerName: "CreatedAt",
+        headerName: "Created At",
         flex: 1,
         minWidth: 150,
+        renderCell: ({ value }) =>
+          value ? format(new Date(value), "dd-MM-yyyy") : "",
       },
       {
         field: "status",
