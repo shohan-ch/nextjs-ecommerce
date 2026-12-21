@@ -30,6 +30,7 @@ import ProductUploadByVariation from "./ProductUploadByVariation";
 import ProductUploadSingle from "./ProductUploadSingle";
 import { useGetCategoriesQuery } from "@/store/api/admin/categoryApi";
 import { useGetSubCategoriesQuery } from "@/store/api/admin/SubCategoryApi";
+import { useGetVariationsQuery } from "@/store/api/admin/variationApi";
 
 type Props = {
   data?: IProduct;
@@ -145,6 +146,7 @@ type ValidationError = {
 };
 
 const ProductDetails = ({ data }: Props) => {
+  const { data: variations = [] } = useGetVariationsQuery();
   const variationRef = useRef<null | {
     variations: any;
     resetVariation: () => void;
@@ -189,14 +191,6 @@ const ProductDetails = ({ data }: Props) => {
       categoryId ? f.categoryId == categoryId : true,
     );
   }, [subCategoriesData, categoryId]);
-
-  const variations = [
-    { id: 1, name: "Size" },
-    { id: 2, name: "Color" },
-    { id: 3, name: "Size & Color" },
-    { id: 4, name: "Weight" },
-    { id: 5, name: "Pieces" },
-  ];
 
   const onSubmit = async (formData: ProductFormType) => {
     let data: any = { ...formData, variationId };
