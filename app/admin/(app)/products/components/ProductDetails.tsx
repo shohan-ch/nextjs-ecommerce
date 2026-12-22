@@ -31,6 +31,7 @@ import ProductUploadSingle from "./ProductUploadSingle";
 import { useGetCategoriesQuery } from "@/store/api/admin/categoryApi";
 import { useGetSubCategoriesQuery } from "@/store/api/admin/SubCategoryApi";
 import { useGetVariationsQuery } from "@/store/api/admin/variationApi";
+import { sortItems } from "@/utils/sortItems";
 
 type Props = {
   data?: IProduct;
@@ -336,7 +337,7 @@ const ProductDetails = ({ data }: Props) => {
                   },
                 }}
               >
-                {variations.map((item) => (
+                {sortItems(variations, "id").map((item) => (
                   <MenuItem key={item.id} value={item.id}>
                     {item.name}
                   </MenuItem>
