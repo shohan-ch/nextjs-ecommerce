@@ -99,6 +99,14 @@ const SideBar = ({ open, handleToggle, drawerWidth, isSmallScreen }: Props) => {
               label: "Variation",
               link: "/admin/variations",
             },
+            {
+              label: "Weight",
+              link: "/admin/weights",
+            },
+            {
+              label: "Piece",
+              link: "/admin/pieces",
+            },
           ],
         },
         {

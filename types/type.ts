@@ -40,3 +40,19 @@ export interface IVariation {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export interface IWeight {
+  id: number;
+  name: string;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface IPiece {
+  id: number;
+  name: string;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
