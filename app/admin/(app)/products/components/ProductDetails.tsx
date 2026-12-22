@@ -204,11 +204,11 @@ const ProductDetails = ({ data }: Props) => {
       title: "Are you sure?",
       onOk: async () => {
         try {
-          // if (data) {
-          //   await updateApi({ ...formData, id: data.id }).unwrap();
-          // } else {
-          //   await createApi(formData).unwrap();
-          // }
+          if (data) {
+            await updateApi({ ...formData, id: data.id }).unwrap();
+          } else {
+            await createApi(formData).unwrap();
+          }
           snackbar?.open({
             type: "success",
             message: (data ? "Updated" : "Create") + " Successfully",

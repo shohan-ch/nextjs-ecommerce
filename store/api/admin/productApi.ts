@@ -48,7 +48,9 @@ const productApi = adminApi
 
       createProduct: build.mutation<IProduct, ProductPayload>({
         query: (data) => {
+          console.log("DATA API", data);
           const formData = new FormData();
+
           formData.append("name", data.name);
           formData.append("description", data.description);
           if (data.image) formData.append("image", data.image);

@@ -22,6 +22,8 @@ import UploadAttachment from "./UploadAttachment";
 import { useGetSizesQuery } from "@/store/api/admin/sizeApi";
 import { useGetColorsQuery } from "@/store/api/admin/colorApi";
 import { sortItems } from "@/utils/sortItems";
+import { useGetWeightsQuery } from "@/store/api/admin/weightApi";
+import { useGetPiecesQuery } from "@/store/api/admin/pieceApi";
 
 type Props = {
   variationId: number;
@@ -120,35 +122,8 @@ const ProductUploadByVariation = ({
   const [variations, setVariations] = useState<Variation[]>(variationData);
   const { data: sizes = [] } = useGetSizesQuery();
   const { data: colors = [] } = useGetColorsQuery();
-
-  const weights = [
-    {
-      id: 1,
-      name: "1 Kg",
-    },
-    {
-      id: 2,
-      name: "2 Kg",
-    },
-    {
-      id: 3,
-      name: "3 Kg",
-    },
-  ];
-  const pieces = [
-    {
-      id: 1,
-      name: "One",
-    },
-    {
-      id: 2,
-      name: "Two",
-    },
-    {
-      id: 3,
-      name: "Three",
-    },
-  ];
+  const { data: weights = [] } = useGetWeightsQuery();
+  const { data: pieces = [] } = useGetPiecesQuery();
 
   useEffect(() => {
     // Size
@@ -410,14 +385,14 @@ const ProductUploadByVariation = ({
           getVariantOptions({
             label: "weight",
             onAdd: addWeight,
-            items: weights,
+            items: sortItems(weights, "name"),
           })}
 
         {variationId === 5 &&
           getVariantOptions({
             label: "pieces",
             onAdd: addPieces,
-            items: pieces,
+            items: sortItems(pieces, "name"),
           })}
       </Stack>
 
