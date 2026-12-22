@@ -19,6 +19,9 @@ import { useEffect, useImperativeHandle, useState } from "react";
 import { Control } from "react-hook-form";
 import { ProductFormType } from "./ProductDetails";
 import UploadAttachment from "./UploadAttachment";
+import { useGetSizesQuery } from "@/store/api/admin/sizeApi";
+import { useGetColorsQuery } from "@/store/api/admin/colorApi";
+import { sortItems } from "@/utils/sortItems";
 
 type Props = {
   variationId: number;
@@ -115,31 +118,9 @@ const ProductUploadByVariation = ({
   // const [selectedColors, setSelectedColors] = useState<number[]>([]);
   const [selectedColors, setSelectedColors] = useState<SelectedColor[]>([]);
   const [variations, setVariations] = useState<Variation[]>(variationData);
-  const sizes = [
-    {
-      id: 1,
-      name: "Sm",
-    },
-    {
-      id: 2,
-      name: "Md",
-    },
-  ];
+  const { data: sizes = [] } = useGetSizesQuery();
+  const { data: colors = [] } = useGetColorsQuery();
 
-  const colors = [
-    {
-      id: 1,
-      name: "Red",
-    },
-    {
-      id: 2,
-      name: "Black",
-    },
-    {
-      id: 3,
-      name: "Green",
-    },
-  ];
   const weights = [
     {
       id: 1,
@@ -208,10 +189,11 @@ const ProductUploadByVariation = ({
         setVariations(result);
       });
     }
-
+    // Weights
     if (variationId === 4) {
       setSelectedWeights(variationData.flatMap((v: any) => v.weightId));
     }
+    // Pieces
     if (variationId === 5) {
       setSelectedPieces(variationData.flatMap((v: any) => v.pieceId));
     }
@@ -414,14 +396,14 @@ const ProductUploadByVariation = ({
           getVariantOptions({
             label: "size",
             onAdd: addSize,
-            items: sizes,
+            items: sortItems(sizes, "id"),
           })}
 
         {(variationId == 2 || variationId == 3) &&
           getVariantOptions({
             label: "color",
             onAdd: addColor,
-            items: colors,
+            items: sortItems(colors, "name"),
           })}
 
         {variationId === 4 &&
