@@ -1,16 +1,22 @@
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { adminApi } from "./baseAdminApi";
 import { ICategory } from "./categoryApi";
-import { ISubCategory } from "@/types/type";
+import { ISubCategory, IVariation } from "@/types/type";
 
 export interface IProduct {
-  id: number;
+  id?: number;
   name: string;
   description: string;
   image?: string;
-  status: string;
+  status?: string;
   createdAt?: string;
   updatedAt?: string;
+  categoryId?: number;
+  subCategoryId?: number;
+  price?: number;
+  quantity?: number;
+  variationId?: number;
+  variations?: IVariation[];
 }
 
 type ProductPayload = {
@@ -46,14 +52,21 @@ const productApi = adminApi
         providesTags: ["Product"],
       }),
 
-      createProduct: build.mutation<IProduct, ProductPayload>({
+      createProduct: build.mutation<IProduct, IProduct>({
         query: (data) => {
           console.log("DATA API", data);
+          const variationId = data.variationId;
+          let images = [];
+          let videos = [];
           const formData = new FormData();
 
-          formData.append("name", data.name);
-          formData.append("description", data.description);
-          if (data.image) formData.append("image", data.image);
+          Object.entries(data).forEach(([key, value], index) => {
+            formData.append(key, value);
+          });
+
+          // formData.append("name", data.name);
+          // formData.append("description", data.description);
+          // if (data.image) formData.append("image", data.image);
           return {
             url: "/products",
             method: "POST",

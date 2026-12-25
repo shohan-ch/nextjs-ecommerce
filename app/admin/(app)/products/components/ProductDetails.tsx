@@ -204,7 +204,7 @@ const ProductDetails = ({ data }: Props) => {
       title: "Are you sure?",
       onOk: async () => {
         try {
-          if (data) {
+          if (false) {
             await updateApi({ ...formData, id: data.id }).unwrap();
           } else {
             await createApi(formData).unwrap();
